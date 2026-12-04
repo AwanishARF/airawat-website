@@ -1,0 +1,12 @@
+/* ================= FILLED MEDIA SLOTS ================= */
+.phf{position:relative;margin:0;overflow:hidden;border-radius:var(--r);background:linear-gradient(135deg,#1C2A38,#2F4E6D 60%,#4A2F38);aspect-ratio:16/9;width:100%}
+.phf.image{aspect-ratio:4/3}
+.phf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.phf.fit img{object-fit:contain;padding:14px}
+.phf:hover img{transform:scale(1.03)}
+.fcard .phf{border-radius:12px}
+.case .phf{border-radius:0;aspect-ratio:auto;min-height:280px;height:100%}
+.phf-play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;background:rgba(17,17,17,.55);border:1.5px solid rgba(245,243,236,.8);backdrop-filter:blur(4px)}
+.phf-play svg{width:22px;height:22px;color:#F5F3EC}
+.phf-tag{position:absolute;left:12px;bottom:12px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#F5F3EC;background:rgba(17,17,17,.6);padding:4px 9px;border-radius:999px}
+.pphoto.mono{display:grid;place-items:center;background:linear-gradient(135deg,#2F4E6D,#52769A 55%,#9A5B6A);color:#F5F3EC;font-family:var(--display);font-size:2.2rem;font-weight:500;letter-spacing:.02em;filter:none}

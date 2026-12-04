@@ -1,0 +1,9 @@
+/* ---------- people: small circular photos ---------- */
+.people,.people.board-grid,.people.partners-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 28px}
+@media (max-width:1100px){.people,.people.board-grid,.people.partners-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.people .person{max-width:none!important;gap:10px}
+.people .person>.pphoto,.people .person>.ph{width:150px;height:150px;aspect-ratio:1/1;border-radius:50%;object-fit:cover;max-width:150px!important}
+.people .person>.ph{padding:10px}
+.people .person>.ph .ph-kind,.people .person>.ph .ph-spec{display:none}
+.people .person>.ph .ph-desc{font-size:.72rem}
+.built .experts .person>.pphoto,.built .experts .person>.ph{border-radius:50%}

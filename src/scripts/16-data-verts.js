@@ -1,0 +1,1 @@
+const VERTS = [['Mobility','Transit, traffic, road safety and transport networks'],['Governance','Decision systems for public services'],['Monitoring','Air, floods, waste and infrastructure'],['Energy','Grids, demand and microgrids']];

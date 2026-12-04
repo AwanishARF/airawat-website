@@ -1,0 +1,68 @@
+/* ============================================================
+   AIRAWAT BRAND 2026 LAYER
+   Palette: paper #F5F3EC, ink #111111, slate #52769A, oxide rose #9A5B6A, sage #96A394.
+   Type: Space Grotesk (display), Inter (body), JetBrains Mono (labels).
+   Square by default. Accent words in rose. Dark bands are gradients, never flat.
+   ============================================================ */
+:root{
+  --teal:#52769A; --teal-hi:#9BB3CC; --blue:#9A5B6A; --blue-hi:#C99AA2;
+  --accent:linear-gradient(110deg,#2F4E6D,#52769A 45%,#9A5B6A);
+  --bg:#F5F3EC; --bg-2:#F8F6EF; --bg-3:#EFEAE1;
+  --fg:#111111; --muted:#615A52; --muted-2:#8A8278;
+  --line:rgba(17,17,17,.12); --line-2:rgba(17,17,17,.22);
+  --dark:#111111; --dark-2:#1C2A38; --dark-3:#22354A;
+  --dfg:#F5F3EC; --dmuted:#C9D6E3; --dline:rgba(245,243,236,.14);
+  --ph-ink:#615A52; --ph-bg:#EFEAE1; --ph-hatch:rgba(82,118,154,.08);
+  --r:0px; --r-lg:0px;
+  --slate:#52769A; --slate-deep:#2F4E6D; --slate-light:#9BB3CC; --rose:#9A5B6A; --rose-deep:#7E4554; --rose-light:#C99AA2; --sage:#96A394; --sage-dark:#4F5D50;
+  --grad-ink-slate:linear-gradient(125deg,#111111 0%,#1F3044 45%,#2F4E6D 78%,#52769A 100%);
+  --grad-vision:linear-gradient(115deg,#111111 0%,#2F4E6D 32%,#52769A 55%,#7E4554 82%,#9A5B6A 100%);
+  --grid:linear-gradient(rgba(155,179,204,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(155,179,204,.07) 1px,transparent 1px),
+         linear-gradient(rgba(155,179,204,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(155,179,204,.035) 1px,transparent 1px);
+}
+body{background:var(--bg);color:var(--fg)}
+::selection{background:#9BB3CC;color:#111111}
+:focus-visible{outline-color:#2F4E6D;border-radius:0}
+
+/* accent words: one solid accent, rose-deep on paper, rose-light on dark */
+.grad{background:none!important;-webkit-text-fill-color:currentColor!important;color:#7E4554!important}
+.dark .grad,.on-dark .grad{color:#C99AA2!important}
+
+/* labels: mono, uppercase, small square bullet */
+.eyebrow{font-family:var(--mono);font-weight:500;font-size:.74rem;letter-spacing:.12em;color:#2F4E6D}
+.eyebrow::before{border-radius:0;width:6px;height:6px;background:#52769A}
+.dark .eyebrow{color:#9BB3CC}.dark .eyebrow::before{background:#C99AA2}
+.eyebrow .num{color:#7E4554}.dark .eyebrow .num{color:#C99AA2}
+
+/* square by default; pills only on stage tags */
+.btn,.chip,.tag,.card,.dd-menu,.flyout,input,select,textarea{border-radius:0!important}
+.btn-primary{background:#111111;color:#F5F3EC}
+.btn-primary:hover{background:var(--grad-ink-slate)}
+.btn-outline{border-color:rgba(17,17,17,.3)}
+.dark .btn-primary,.on-dark .btn-primary{background:#F5F3EC;color:#111111}
+.dark .btn-primary:hover,.on-dark .btn-primary:hover{background:#C99AA2;color:#111111}
+
+/* dark bands: ink -> slate gradient with a blueprint grid, never flat charcoal */
+.dark{background:var(--grid),var(--grad-ink-slate);background-size:60px 60px,60px 60px,12px 12px,12px 12px,100% 100%;background-attachment:local}
+footer.dark,.footer.dark,footer{background:var(--grid),var(--grad-vision)!important;background-size:60px 60px,60px 60px,12px 12px,12px 12px,100% 100%!important}
+
+/* headings and body */
+h1,h2,h3,h4{font-family:var(--display);font-weight:500}
+.lead{font-weight:400;color:var(--muted)}
+.dark .lead{color:#C9D6E3}
+
+/* header */
+.topbar{background:rgba(245,243,236,.86)!important;backdrop-filter:blur(10px);border-bottom:1px solid #111111}
+.topbar .brand img{height:40px;width:auto}
+.nav a,.nav button{font-family:var(--body)}
+.scroll-progress i{background:linear-gradient(90deg,#2F4E6D,#52769A,#9A5B6A)!important}
+
+/* figures: outlined Space Grotesk */
+.stat .n,.stat-n,.big-n,.kpi .n,.num-xl{font-family:var(--display);font-weight:600;letter-spacing:-.04em}
+
+/* tables, rules and cards: 1px hairlines */
+hr,.rule{border-color:#111111}
+.card,.tile{border:1px solid #D6CFC3;box-shadow:none!important}
+
+/* to-confirm notes stay amber (editorial only) */
+.tbc{border-radius:999px}

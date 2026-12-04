@@ -1,0 +1,17 @@
+/* ================= ECOSYSTEM: industry and government partners (profile p.9) ================= */
+.eco-partners{margin-top:clamp(56px,7vw,96px);padding-top:28px;border-top:2px solid #111}
+.ep-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.ep-h .eyebrow{color:#2F4E6D;font-size:.78rem}
+.ep-n{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eco-partners .ind{gap:0 clamp(18px,3vw,44px)!important}
+.eco-partners .indc{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:22px 0 26px!important}
+.eco-partners .indc:hover{border-top-color:#52769A!important}
+.ep-gov{margin-top:clamp(36px,5vw,56px);padding-top:22px;border-top:2px solid #111}
+.ep-govgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:clamp(24px,4vw,56px)}
+.ep-union>div,.ep-states>div{border-top:1px solid var(--line);padding:16px 0}
+.ep-union b{display:block;font-family:var(--display);font-weight:500;font-size:1.15rem;margin-bottom:4px}
+.ep-union span{font-size:.88rem;color:var(--muted)}
+.ep-states>div{display:grid;grid-template-columns:minmax(140px,.55fr) 1fr;gap:16px;align-items:baseline}
+.ep-states b{font-family:var(--display);font-weight:500;font-size:1.05rem}
+.ep-states span{font-size:.92rem;color:#2A2A2A}
+@media (max-width:820px){.ep-govgrid{grid-template-columns:1fr}}

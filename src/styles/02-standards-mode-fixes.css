@@ -1,0 +1,4 @@
+/* The site was first authored without a doctype (quirks mode). In standards mode tables
+   inherit line-height from the page, which made data tables taller. This restores the original look. */
+table{font-size:medium;line-height:normal}
+img{height:auto}

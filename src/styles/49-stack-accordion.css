@@ -1,0 +1,19 @@
+/* ---------- STACK ACCORDION ---------- */
+.stackd{display:flex;flex-direction:column;gap:8px}
+.layer{border-radius:14px;border:1px solid var(--dline);background:var(--dark-2);overflow:hidden;transition:border-color .25s}
+.layer button{width:100%;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:16px;padding:18px 22px;text-align:left}
+.layer .ln{font-family:var(--mono);font-size:.72rem;color:var(--dmuted)}
+.layer .lt{font-family:var(--display);font-size:clamp(1.1rem,1rem + .6vw,1.45rem);font-weight:500}
+.layer .lt small{font-family:var(--mono);font-size:.7rem;color:var(--teal-hi);letter-spacing:.06em;margin-left:10px;font-weight:400}
+.layer .lx{width:28px;height:28px;border-radius:50%;border:1px solid var(--dline);display:grid;place-items:center;transition:transform .3s var(--ease)}
+.layer .lx svg{width:12px;height:12px}
+.layer .lb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.layer .lb>div{overflow:hidden}
+.layer .lb p{padding:0 22px 20px 82px;color:var(--dmuted)}
+.layer .lb .tags{display:flex;flex-wrap:wrap;gap:6px;padding:0 22px 20px 82px}
+.layer .lb .tags span{font-size:.8rem;border:1px solid var(--dline);border-radius:999px;padding:4px 11px;color:#E3DED3}
+.layer.open{border-color:rgba(47,211,179,.5)}
+.layer.open .lb{grid-template-rows:1fr}
+.layer.open .lx{transform:rotate(45deg)}
+.layer.core{background:linear-gradient(100deg,rgba(82,118,154,.22),rgba(154,91,106,.22)),var(--dark-2)}
+@media (max-width:600px){.layer .lb p,.layer .lb .tags{padding-left:22px}.layer button{grid-template-columns:30px 1fr auto;gap:10px}}

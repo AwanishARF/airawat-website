@@ -1,0 +1,43 @@
+<!-- Route: #join -->
+<section class="page dark" data-route="join" data-title="Join the Airawat Network">
+  <div class="join closing" style="background:transparent">
+    <div class="wrap">
+      <div class="stack">
+        <span class="eyebrow">Join the Airawat Network</span>
+        <h1 class="h-xl">Bring your city, your research or your product.</h1>
+        <p class="lead">Tell us who you are and what you would like to build. The right person on the team will get back to you.</p>
+      </div>
+      <div>
+        <form class="jform" id="jform" novalidate>
+          <div id="jfields" class="jf">
+            <div class="jint" id="jint" hidden>Interested in: <b id="jintName"></b><button type="button" id="jintClear">clear</button></div>
+            <div class="jf-grid">
+              <div class="jf-f"><label for="jname">Full name <i>*</i></label><input id="jname" name="name" autocomplete="name" placeholder="Your name" required></div>
+              <div class="jf-f"><label for="jphone">Phone number <i>*</i></label><input id="jphone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" required></div>
+              <div class="jf-f"><label for="jdesig">Designation <i>*</i></label><input id="jdesig" name="designation" autocomplete="organization-title" placeholder="e.g. Commissioner, Professor, CTO" required></div>
+              <div class="jf-f"><label for="jorg">Organisation</label><input id="jorg" name="organisation" autocomplete="organization" placeholder="Department, ULB, institution or company"></div>
+              <div class="jf-f jf-wide"><label for="jemail">Email <i>*</i></label><input type="email" id="jemail" name="email" placeholder="you@city.gov.in" autocomplete="email" required></div>
+            </div>
+            <fieldset class="jf-purpose"><legend>Purpose <i>*</i></legend>
+              <label><input type="radio" name="purpose" value="city"><span><b>Bring a city problem</b><small>State, department or ULB</small></span></label>
+              <label><input type="radio" name="purpose" value="research"><span><b>Collaborate on research</b><small>Institution or researcher</small></span></label>
+              <label><input type="radio" name="purpose" value="product"><span><b>Partner on a product</b><small>Industry, startup or implementer</small></span></label>
+              <label><input type="radio" name="purpose" value="other"><span><b>Something else</b><small>Media, funding, careers</small></span></label>
+            </fieldset>
+            <div class="jf-f"><label for="jmsg">Anything we should know</label><textarea id="jmsg" name="message" rows="3" placeholder="The problem, the city, or the work you have in mind"></textarea></div>
+            <div class="jerr" id="jerr" role="alert"></div>
+            <button type="submit" class="btn btn-primary jf-submit">Join the Airawat Network <svg><use href="#i-arrow"/></svg></button>
+            <p class="jf-note">We reply within five working days. Your details are used only to respond to this request.</p>
+            <input type="hidden" id="f_interest" name="interest">
+            <input type="hidden" id="f_source" name="source_page">
+            <input type="hidden" id="f_ts" name="timestamp"><span id="dn_i" hidden></span><span id="dn_s" hidden></span>
+          </div>
+          <div class="jok" id="jok" hidden>
+            <span class="tick"><svg><use href="#i-check"/></svg></span>
+            <h2 class="h-md">You're in. We'll write to you soon.</h2>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,34 @@
+/* ================= ATLAS ================= */
+.atl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:start;margin-bottom:clamp(40px,5vw,64px)}
+.atl-map{position:relative}
+.atl-map>img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.atl-pt{position:absolute;width:0;height:0;z-index:2}
+.atl-pt button{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer}
+.atl-pt button i{position:absolute;inset:0;border-radius:50%;border:1.5px solid #9A5B6A;animation:atlPulse 2.4s ease-out infinite}
+.atl-pt button:hover i,.atl-pt.lit button i,.atl-pt.pin button i{border-color:#2F4E6D;background:rgba(82,118,154,.22);animation-duration:1.2s}
+@keyframes atlPulse{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.atl-pt.lit button i,.atl-pt.pin button i{animation:none;transform:scale(1.1);opacity:1;box-shadow:0 0 0 6px rgba(82,118,154,.18)}
+.atl-tip{position:absolute;left:22px;top:-14px;width:250px;background:#111;color:#F5F3EC;padding:12px 14px;opacity:0;visibility:hidden;transform:translateY(4px);transition:.22s;z-index:3;
+  background:linear-gradient(150deg,#111 0%,#1C2A38 60%,#2F4E6D 100%);box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.atl-pt:hover .atl-tip,.atl-pt.pin .atl-tip,.atl-pt:focus-within .atl-tip{opacity:1;visibility:visible;transform:none}
+.atl-pt:hover{z-index:4}
+.atl-tip::after{content:"";position:absolute;left:-18px;top:0;width:18px;height:40px}
+.atl-tip .k{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:#C99AA2;margin-bottom:6px}
+.atl-tip a{display:block;color:inherit;text-decoration:none;padding:7px 0;border-top:1px solid rgba(155,179,204,.25)}
+.atl-tip a small{display:block;font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:#9BB3CC}
+.atl-tip a b{font-family:var(--display);font-weight:500;font-size:.9rem}
+.atl-tip a:hover b{color:#C99AA2}
+.atl-pt[style*="left:5"] .atl-tip,.atl-pt[style*="left:6"] .atl-tip{left:auto;right:22px}
+.atl-cap{margin-top:8px;font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.atl-list{display:flex;flex-direction:column;position:sticky;top:96px}
+.atl-list .eyebrow{margin-bottom:12px}
+.atl-row{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:12px 6px;border-top:1px solid var(--line);color:inherit;text-decoration:none;transition:background .25s,padding .25s}
+.atl-row:last-child{border-bottom:1px solid var(--line)}
+.atl-row .n{grid-row:span 2;font-family:var(--mono);font-size:.7rem;color:#52769A;padding-top:3px}
+.atl-row b{font-family:var(--display);font-weight:500;font-size:.98rem}
+.atl-row small{display:block;font-size:.76rem;color:var(--muted)}
+.atl-row em{grid-column:2;font-style:normal;font-family:var(--display);font-size:.86rem;color:#7E4554}
+.atl-row:hover{background:rgba(155,179,204,.14);padding-left:12px}
+@media (max-width:900px){.atl{grid-template-columns:1fr}.atl-list{position:static}.atl-tip{width:200px}}
+/* fill card frames edge to edge */
+.fcard .phf,.fcard .phf.r43{aspect-ratio:16/9!important}

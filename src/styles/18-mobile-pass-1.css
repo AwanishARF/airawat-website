@@ -1,0 +1,40 @@
+/* ================= MOBILE PASS ================= */
+@media (max-width:980px){
+  .iso-hero .iso-grid,.iso-home .iso-grid{grid-template-columns:minmax(0,1fr)!important;gap:36px;padding-block:72px 56px}
+  .iso-art{padding-right:0!important;display:flex;flex-direction:column}
+  .iso-stack{max-width:min(440px,100%);margin:0 auto;width:100%}
+  .iso-lab{position:relative!important;left:auto!important;top:auto!important;width:auto;display:block!important;padding:12px 0 12px 22px;border-top:1px solid rgba(155,179,204,.2);transform:none!important}
+  .iso-lab::before{display:none}
+  .iso-lab i{left:0;top:17px}
+  .iso-labs-m{display:flex;flex-direction:column;margin-top:8px}
+  .iso-cap{order:2;margin-top:14px}
+  .iso-hero::after{display:none}
+  .iso-copy h1,.iso-home h2{max-width:none}
+}
+@media (max-width:640px){
+  .iso-crumb{flex-wrap:wrap;gap:6px;font-size:.56rem}
+  .iso-crumb i{display:none}
+  .iso-copy h1,.iso-home h2{font-size:clamp(1.9rem,8.4vw,2.4rem)!important;line-height:1.06}
+  .iso-tiers li{grid-template-columns:1fr;gap:4px}
+  .iso-tiers .tn{grid-row:auto}
+  .iso-layer.on{scale:1.06}
+  .cs-glance th:nth-child(3),.cs-glance td:nth-child(3){display:none}
+  .cs-glance td,.cs-glance th{padding:12px 8px}
+  .atl-tip{width:min(220px,62vw)}
+  .atl-pt[style*="left:4"] .atl-tip,.atl-pt[style*="left:5"] .atl-tip,.atl-pt[style*="left:6"] .atl-tip{left:auto;right:22px}
+  .hcards,.cs-teaser,.cs-index{grid-template-columns:1fr!important}
+  .tl-stats{grid-template-columns:1fr}
+  .tl-legend em{margin-left:0;width:100%}
+  .csp-stats{grid-template-columns:1fr 1fr}
+  .csp-stats div+div{border-left:0;padding-left:0}
+  .cs-stats b,.hc-stat b{white-space:normal}
+  .rp-top{grid-template-columns:60px 1fr}.rp-ph{width:60px;height:60px}
+  .cpe-mini{grid-template-columns:90px 1fr 16px}.cpe-mini img{width:90px}
+  .vb-h{font-size:clamp(2rem,8.6vw,2.6rem)}
+  .ep-states>div{grid-template-columns:1fr;gap:4px}
+  .why-two{margin-top:32px}
+}
+@media (max-width:640px){
+  html,body{overflow-x:clip}
+  .atl-tip{width:min(200px,56vw)}
+}

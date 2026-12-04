@@ -1,0 +1,125 @@
+/* ============================================================
+   BLUEPRINT DIAGRAMS (brand guide, Diagrams and data)
+   Ground: blueprint with a 12px minor and 60px major grid, plus marks at the corners.
+   Boxes: square, 1px light slate, header strip with a mono label. Core element filled slate-light.
+   Connectors: hairlines with flowing dashes and travelling packets. Every diagram moves.
+   ============================================================ */
+:root{
+  --bp:#1C2A38; --bp-2:#16222E; --bp-line:#9BB3CC; --bp-dim:#4A5D72; --bp-rose:#C99AA2; --bp-sage:#B8C3B9;
+  --bp-grid:linear-gradient(rgba(155,179,204,.16) 1px,transparent 1px) 0 0/60px 60px,linear-gradient(90deg,rgba(155,179,204,.16) 1px,transparent 1px) 0 0/60px 60px,
+            linear-gradient(rgba(155,179,204,.06) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(155,179,204,.06) 1px,transparent 1px) 0 0/12px 12px;
+  --bp-plus:linear-gradient(#9BB3CC,#9BB3CC) 14px 8px/1px 13px no-repeat,linear-gradient(#9BB3CC,#9BB3CC) 8px 14px/13px 1px no-repeat,
+            linear-gradient(#9BB3CC,#9BB3CC) calc(100% - 14px) 8px/1px 13px no-repeat,linear-gradient(#9BB3CC,#9BB3CC) calc(100% - 8px) 14px/13px 1px no-repeat,
+            linear-gradient(#9BB3CC,#9BB3CC) 14px calc(100% - 8px)/1px 13px no-repeat,linear-gradient(#9BB3CC,#9BB3CC) 8px calc(100% - 14px)/13px 1px no-repeat,
+            linear-gradient(#9BB3CC,#9BB3CC) calc(100% - 14px) calc(100% - 8px)/1px 13px no-repeat,linear-gradient(#9BB3CC,#9BB3CC) calc(100% - 8px) calc(100% - 14px)/13px 1px no-repeat;
+}
+@keyframes bp-flow{to{stroke-dashoffset:-24}}
+@keyframes bp-scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+@keyframes bp-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes bp-breathe{0%,100%{box-shadow:0 0 0 0 rgba(155,179,204,.0)}50%{box-shadow:0 0 0 6px rgba(155,179,204,.18)}}
+@keyframes bp-march{to{background-position:24px 0}}
+@keyframes bp-step{0%,18%{border-color:var(--bp-line);background:var(--bp)}22%,40%{border-color:var(--bp-rose);background:#2F4E6D}44%,100%{border-color:var(--bp-line);background:var(--bp)}}
+
+/* ---------- the panel ---------- */
+.dg,.pf,.ax-map,.adopt,.vs .mesh{position:relative;isolation:isolate;color:#F5F3EC;
+  background:var(--bp-plus),var(--bp-grid),linear-gradient(135deg,#16222E 0%,#1C2A38 55%,#22354A 100%);
+  border:1px solid var(--bp-dim);border-radius:0!important}
+.dg,.pf{padding:clamp(22px,3vw,40px) clamp(16px,2.6vw,36px) clamp(44px,4vw,56px)}
+.ax-map{padding:clamp(18px,2.4vw,30px) clamp(14px,2vw,26px) 48px}
+.adopt{padding:34px 26px 54px}
+.vs .mesh{height:170px}
+/* slow scan line across every panel */
+.dg::after,.pf::after,.ax-map::after,.adopt::after{position:absolute;left:clamp(16px,2.6vw,36px);bottom:16px;z-index:3;font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bp-line)}
+.dg::after{content:"SYS-ECO · SCHEMATIC · 2026"}
+.pf::after{content:"SYS-00 · AIRAWATOS · TARGET ARCHITECTURE"}
+.ax-map::after{content:"SYS-AX · CITY ARCHITECTURE · INTERACTIVE"}
+.adopt::after{content:"ADOPT-01 · PATHWAY · ONE STEP AT A TIME"}
+.dg>.bp-scan,.pf>.bp-scan,.ax-map>.bp-scan,.adopt>.bp-scan{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bp-scan::before{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(180deg,rgba(155,179,204,0),rgba(155,179,204,.07) 85%,rgba(155,179,204,.22) 100%);animation:bp-scan 7s linear infinite}
+
+/* ---------- labels ---------- */
+.dg-k,.ax-bar-l,.hg-label{font-family:var(--mono)!important;font-weight:500;letter-spacing:.14em;color:var(--bp-line)!important}
+.dg-tier-h b,.ax-band-h b,.pf-hub>b{color:#F5F3EC;-webkit-text-fill-color:currentColor;background:none}
+
+/* ---------- tiers: dashed bounding boxes with a header strip ---------- */
+.dg-tier,.pf-side,.ax-band{background:rgba(17,17,17,.18)!important;border:1px dashed var(--bp-dim)!important;border-radius:0!important;box-shadow:none!important;position:relative;z-index:1}
+.dg-top,.pf-cities{border-color:rgba(155,179,204,.55)!important}
+.dg-bot,.pf-inno{border-color:rgba(201,154,162,.55)!important}
+.dg-tier-h,.pf-side>.dg-tier-h,.ax-band-h{margin:calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,30px)) 6px;padding:10px clamp(18px,2.6vw,30px);background:#2F4E6D;border-bottom:1px solid var(--bp-line)}
+.pf-side>.dg-tier-h{margin:-18px -18px 6px;padding:10px 18px}
+.ax-band-h{margin:-14px -14px 6px;padding:9px 14px}
+.dg-bot .dg-tier-h,.pf-inno>.dg-tier-h{background:#4A2F38;border-bottom-color:var(--bp-rose)}
+.dg-bot .dg-tier-h{order:2;margin:6px calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,30px));border-bottom:0;border-top:1px solid var(--bp-rose)}
+.dg-bot .dg-k,.pf-inno .dg-k{color:var(--bp-rose)!important}
+.ax-band-h span{color:#C9D6E3}
+
+/* ---------- boxes ---------- */
+.dg-node,.pf-node,.pf-chips span,.ax-t,.chip{background:var(--bp)!important;color:#F5F3EC!important;border:1px solid var(--bp-line)!important;border-radius:0!important;box-shadow:none!important;font-family:var(--display)}
+.dg-node small,.pf-node small,.ax-t small,.ax-rl small{color:#C9D6E3!important}
+.ax-rl b{color:#F5F3EC}
+.dg-node.lead{border-color:#F5F3EC!important;background:#2F4E6D!important}
+.dg-node.lead small{color:#F5F3EC!important}
+.dg-bot .dg-node{border-color:var(--bp-rose)!important}
+.dg-node.hot,.ax-t:hover{background:#2F4E6D!important;transform:translateY(-2px)}
+.dg-node::after{width:7px!important;height:7px!important;margin-left:-3.5px!important;border-radius:0!important;border:0!important;background:var(--bp-line)!important;animation:bp-blink 2.4s ease-in-out infinite}
+.dg-bot .dg-node::after{background:var(--bp-rose)!important}
+.dg-node:nth-child(2)::after{animation-delay:.4s}.dg-node:nth-child(3)::after{animation-delay:.8s}.dg-node:nth-child(4)::after{animation-delay:1.2s}.dg-node:nth-child(5)::after{animation-delay:1.6s}.dg-node:nth-child(6)::after{animation-delay:2s}
+.pf-chips span{font-family:var(--mono)!important;font-size:.74rem!important;letter-spacing:.1em;text-transform:uppercase;padding:7px 12px!important}
+
+/* ---------- the core: filled slate-light, ink text ---------- */
+.dg-hub,.pf-hub{background:#9BB3CC!important;color:#111111!important;border:1px solid #F5F3EC!important;border-radius:0!important;box-shadow:0 0 0 6px rgba(155,179,204,.12)!important;animation:bp-breathe 3.2s ease-in-out infinite}
+.dg-hub *,.pf-hub>b,.pf-hub>small,.pf-hub>span{color:#111111!important}
+.dg-hub::before,.dg-hub::after{width:9px!important;height:9px!important;margin-left:-4.5px!important;border-radius:0!important;background:#111111!important;border:0!important}
+.pf-hub-grid>div{background:rgba(17,17,17,.08)!important;border:1px solid rgba(17,17,17,.35)!important;border-radius:0!important}
+.pf-hub-grid i{border-radius:0!important;background:#111111!important;color:#F5F3EC!important}
+.pf-hub-grid small{color:#2A2A2A!important}
+.dg-steps span,.dg-step{border-radius:0!important}
+
+/* ---------- connector labels ---------- */
+.dg-edge{font-family:var(--mono)!important;font-size:.68rem!important;letter-spacing:.12em;text-transform:uppercase;background:#111111!important;color:var(--bp-line)!important;border:1px solid var(--bp-line)!important;border-radius:0!important;box-shadow:none!important}
+.dg-edge.b{color:var(--bp-rose)!important;border-color:var(--bp-rose)!important}
+.dg-edge::before{border-bottom-color:currentColor}
+
+/* ---------- connectors: hairlines with flowing dashes; packets glow ---------- */
+.dg-svg path.ln{stroke-width:1.2!important;stroke-dasharray:6 6;animation:bp-flow 1.2s linear infinite}
+.dg-svg path.ln.t{stroke:var(--bp-line)!important;stroke-opacity:.75!important}
+.dg-svg path.ln.b{stroke:var(--bp-rose)!important;stroke-opacity:.75!important;animation-direction:reverse}
+.dg-svg path.ln.g{stroke:var(--bp-line)!important;stroke-opacity:.5!important;stroke-dasharray:2 6}
+.dg-svg path.ln.hot{stroke-opacity:1!important;stroke-width:2!important}
+.dg-svg circle{fill:#F5F3EC!important;filter:drop-shadow(0 0 4px rgba(245,243,236,.9))}
+.pf-legend{color:#C9D6E3!important;position:relative;z-index:2;font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+.pf-legend .lg-t::before{border-color:var(--bp-line)!important}.pf-legend .lg-b::before{border-color:var(--bp-rose)!important}.pf-legend .lg-g::before{border-color:var(--bp-line)!important}
+
+/* ---------- architecture map ---------- */
+.ax-band.b-twin{background:rgba(155,179,204,.10)!important;border:1px solid var(--bp-line)!important;animation:bp-breathe 3.6s ease-in-out infinite}
+.b-twin .ax-band-h{background:#9BB3CC}.b-twin .ax-band-h b{color:#111111!important}.b-twin .ax-band-h span{color:#2A2A2A}
+.b-twin .ax-t{background:#22354A!important}
+.ax-flow{color:var(--bp-line);font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.ax-flow i{width:1px!important;background:repeating-linear-gradient(0deg,var(--bp-line) 0 5px,transparent 5px 10px)!important;background-size:1px 20px!important;animation:bp-march-v .8s linear infinite}
+@keyframes bp-march-v{to{background-position:0 -20px}}
+.ax-flow i::after{border-bottom-color:var(--bp-line)!important}
+.ax-map.sc .ax-t.on{border-color:var(--bp-line)!important;background:#2F4E6D!important;opacity:1}
+.ax-map.sc .ax-t.now{border-color:var(--bp-rose)!important;background:#4A2F38!important;box-shadow:0 0 0 2px var(--bp-rose)!important;animation:bp-blink 1.6s ease-in-out infinite}
+.ax-t .st{border-radius:0!important;background:var(--bp-rose)!important;color:#111111!important}
+.ax-t.sel{box-shadow:0 0 0 2px #F5F3EC!important}
+.ax-chip{border-radius:0!important;font-family:var(--mono)!important;font-size:.76rem!important;letter-spacing:.08em;text-transform:uppercase}
+.ax-chip[aria-pressed="true"]{background:#1C2A38!important;color:#F5F3EC!important;border-color:#1C2A38!important}
+.ax-panel{border-radius:0!important;border:1px solid #111111!important}
+
+/* ---------- adoption pathway ---------- */
+.adopt::before{top:57px!important;left:48px!important;right:48px!important;height:1px!important;opacity:1!important;
+  background:repeating-linear-gradient(90deg,var(--bp-line) 0 6px,transparent 6px 12px)!important;background-size:24px 1px!important;animation:bp-march .9s linear infinite}
+.astep{z-index:1}
+.astep .dot{border-radius:0!important;background:var(--bp)!important;color:#F5F3EC!important;border:1px solid var(--bp-line)!important;font-family:var(--mono)!important;animation:bp-step 7.5s linear infinite}
+.astep:nth-child(2) .dot{animation-delay:1.5s}.astep:nth-child(3) .dot{animation-delay:3s}.astep:nth-child(4) .dot{animation-delay:4.5s}.astep:nth-child(5) .dot{animation-delay:6s}
+.astep h3{color:#F5F3EC}.astep p{color:#C9D6E3!important}
+.astep:hover .dot{background:#9BB3CC!important;color:#111111!important}
+
+/* ---------- today vs with ---------- */
+.vs .mesh::after{position:absolute;left:12px;bottom:8px;font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bp-line)}
+.vs-col:not(.with) .mesh::after{content:"SYS-SILO · TODAY"}
+.vs-col.with .mesh::after{content:"SYS-STACK · WITH AIRAWATOS"}
+.vs-col{border-radius:0!important}
+.vs-col.with{background:linear-gradient(125deg,#111111 0%,#1F3044 55%,#2F4E6D 100%)!important}
+
+@media (prefers-reduced-motion:reduce){.dg-svg path.ln,.bp-scan::before,.dg-node::after,.dg-hub,.pf-hub,.astep .dot,.adopt::before,.ax-flow i{animation:none!important}}

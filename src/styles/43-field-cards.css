@@ -1,0 +1,23 @@
+/* ---------- FIELD CARDS ---------- */
+.field{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.field{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.field{grid-template-columns:1fr}}
+.fcard{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 14px 20px;transition:transform .35s var(--ease),box-shadow .35s}
+.fcard{position:relative}
+.fcard.linked:hover{transform:translateY(-3px);box-shadow:0 22px 44px -26px rgba(17,17,17,.35)}
+.fcard a.to::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.fcard .vlink{position:relative;z-index:2;display:block;border-radius:12px}
+.fcard .vgo{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-family:var(--display);font-size:.78rem;font-weight:500;color:var(--fg);box-shadow:0 8px 20px -12px rgba(17,17,17,.4);transition:background .2s,color .2s}
+.fcard .vgo svg{width:12px;height:12px}
+.fcard .vlink:hover .vgo{background:var(--fg);color:#fff}
+.ph.has-poster{background-size:cover!important;background-position:center!important;border:1px solid var(--line)}
+.ph.has-poster::before{content:"";position:absolute;inset:0;background:rgba(6,7,9,.25)}
+.ph.has-poster .ph-ic,.ph.has-poster .ph-kind{position:relative}
+.ph.has-poster .ph-kind{color:#fff;background:rgba(6,7,9,.55);padding:2px 8px;border-radius:999px}
+.fcard .ph{border-radius:12px}
+.fcard-body{padding:4px 8px 0;display:flex;flex-direction:column;gap:8px;flex:1}
+.fcard .place{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.fcard p{font-size:.98rem;line-height:1.45}
+.fcard .to{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-size:.88rem;color:var(--muted);border-top:1px solid var(--line)}
+.fcard .to svg{width:14px;height:14px}
+.fcard.nolink .to{color:var(--muted-2)}
