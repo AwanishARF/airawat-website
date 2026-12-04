@@ -1,0 +1,45 @@
+/* ================= TIMELINE (About us) ================= */
+.tl-band{position:relative;isolation:isolate;
+  background:radial-gradient(55% 60% at 100% 100%,rgba(155,179,204,.45),rgba(155,179,204,0) 70%),radial-gradient(50% 55% at 0% 0%,rgba(201,154,162,.28),rgba(201,154,162,0) 70%),linear-gradient(150deg,#F5F3EC 0%,#EEE6E4 55%,#E6E7EC 100%)}
+.tl-h{margin:14px 0 18px}.tl-h .tl-acc{color:#9A5B6A}
+.tl-lead{max-width:66ch}
+.tl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,56px);margin:clamp(32px,4vw,56px) 0 clamp(24px,3vw,40px)}
+.tl-stats div{border-top:2px solid #111;padding-top:14px}
+.tl-stats b{display:block;font-family:var(--display);font-weight:500;font-size:clamp(3rem,1.5rem + 4vw,5.2rem);line-height:1;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.6px #52769A}
+.tl-stats span{display:block;margin-top:10px;color:var(--muted);max-width:26ch}
+.tl-wrap{overflow-x:auto;margin-inline:calc(var(--gut,24px) * -1);padding-inline:var(--gut,24px)}
+.tl-chart{position:relative;min-width:880px}
+.tl-svg{display:block;width:100%;height:auto;overflow:visible}
+.tl-ax{stroke:#111;stroke-width:1.4}
+.tl-yr{stroke:rgba(17,17,17,.15);stroke-width:1}
+.tl-yrt,.tl-mt,.tl-cd{font-family:var(--mono);font-size:12px;letter-spacing:.16em;fill:#52525B}
+.tl-ct{font-family:var(--display);font-size:16px;fill:#111}
+.tl-call{stroke:rgba(17,17,17,.3);stroke-width:1}
+.tl-d{cursor:pointer;transition:r .2s,stroke-width .2s;stroke:#F5F3EC;stroke-width:0}
+.tl-d:hover,.tl-d:focus{r:11;stroke-width:3;outline:none}
+.tl-d.t-mou,.tl-legend .t-mou,.k.t-mou{fill:#52769A;background:#52769A}
+.tl-d.t-milestone,.tl-legend .t-milestone,.k.t-milestone{fill:#111;background:#111}
+.tl-d.t-media,.tl-legend .t-media,.k.t-media{fill:#9A5B6A;background:#9A5B6A}
+.page.is-active .tl-d{animation:tlPop .5s cubic-bezier(.2,.8,.2,1.3) backwards;animation-delay:calc(var(--i) * 45ms + .2s);transform-box:fill-box;transform-origin:center}
+@keyframes tlPop{from{transform:scale(0);opacity:0}}
+.tl-tip{position:absolute;transform:translate(-50%,calc(-100% - 16px));width:240px;padding:12px 14px;color:#F5F3EC;pointer-events:none;z-index:3;
+  background:linear-gradient(150deg,#111 0%,#1C2A38 60%,#2F4E6D 100%);box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.tl-tip small{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;color:#9BB3CC;margin:6px 0 4px}
+.tl-tip b{font-family:var(--display);font-weight:500;font-size:.95rem;line-height:1.3}
+.tl-tip .k,.tl-all .k{display:inline-block;font-family:var(--mono);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:#F5F3EC;padding:2px 7px}
+.tl-legend{display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:8px;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tl-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.tl-legend em{font-style:normal;margin-left:auto;text-transform:none;letter-spacing:.02em;font-family:inherit}
+.tl-all{margin-top:28px;border-top:1px solid var(--line)}
+.tl-all summary{cursor:pointer;padding:14px 0;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#2F4E6D}
+.tl-all ol{list-style:none;margin:0;padding:0;columns:2;column-gap:40px}
+.tl-all li{break-inside:avoid;display:grid;grid-template-columns:80px 78px 1fr;gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:.88rem}
+.tl-all .d{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:var(--muted)}
+.tl-all .k{justify-self:start}
+@media (max-width:760px){.tl-stats{grid-template-columns:1fr}.tl-all ol{columns:1}}
+/* home How we work band */
+.iso-home .iso-grid{padding-block:clamp(72px,8vw,120px)}
+.iso-home .eyebrow{color:#9BB3CC}
+.iso-home h2{color:#F5F3EC;max-width:18ch;font-size:clamp(2.1rem,1rem + 2.5vw,3.5rem);line-height:1.04;margin:0}
+.iso-home .iso-more{align-self:flex-start;color:#F5F3EC;border-color:rgba(245,243,236,.55)}
+.iso-home .iso-more:hover{background:#F5F3EC;color:#111}

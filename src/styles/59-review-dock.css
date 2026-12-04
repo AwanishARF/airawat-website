@@ -1,0 +1,13 @@
+/* ---------- REVIEW DOCK (asset checklist) ---------- */
+.dock{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.dock-btn{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line-2);border-radius:999px;padding:9px 16px 9px 10px;box-shadow:0 14px 36px -16px rgba(17,17,17,.4);font-family:var(--display);font-size:.9rem}
+.dock-btn .n{background:var(--blue);color:#fff;border-radius:999px;font-family:var(--mono);font-size:.72rem;padding:2px 8px}
+.dock-panel{width:min(380px,calc(100vw - 32px));max-height:min(62vh,560px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 60px -24px rgba(17,17,17,.45);padding:16px}
+.dock-panel h4{font-size:1.05rem;margin-bottom:4px}
+.dock-panel .sub{font-size:.82rem;color:var(--muted);margin-bottom:12px}
+.dock-panel .grp{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.dock-panel button.it{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:7px 8px;border-radius:8px;font-size:.86rem;line-height:1.35}
+.dock-panel button.it:hover{background:var(--bg)}
+.dock-panel button.it i{font-style:normal;font-family:var(--mono);font-size:.62rem;padding:2px 6px;border-radius:5px;background:var(--bg-3);color:var(--muted);flex-shrink:0;margin-top:1px}
+.dock-panel button.it i.v{background:#F1E6E8;color:var(--blue)}
+.dock-panel .toggle{display:flex;align-items:center;gap:8px;font-size:.84rem;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}

@@ -1,0 +1,25 @@
+/* ---------- HOURGLASS ---------- */
+.eco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(32px,6vw,90px);align-items:center}
+@media (max-width:900px){.eco{grid-template-columns:1fr}}
+.hg{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding-block:8px}
+.hg-band{position:relative;width:100%;padding:28px clamp(18px,4vw,40px);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center;z-index:1}
+.hg-band::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;border:1px solid var(--line)}
+.hg-top::before{clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);background:linear-gradient(180deg,#eaf7f4,#fff)}
+.hg-bot::before{clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);background:linear-gradient(0deg,#e9effd,#fff)}
+.hg-top{padding-bottom:40px}.hg-bot{padding-top:40px}
+.hg-label{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hg-title{font-family:var(--display);font-size:1.25rem;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:440px}
+.chip{font-size:.78rem;border:1px solid var(--line-2);border-radius:999px;padding:4px 10px;background:#fff;white-space:nowrap}
+.chip.lead-chip{border-color:var(--teal);color:var(--teal);font-weight:500}
+.hg-neck{position:relative;width:56%;background:var(--dark);color:#fff;border-radius:14px;padding:18px 16px;text-align:center;z-index:2;box-shadow:0 18px 40px -18px rgba(7,9,12,.6)}
+.hg-neck .hg-title{color:#fff}
+.hg-neck img{height:46px;width:auto;margin:0 auto 8px}
+.hg-neck .hg-sub{font-size:.85rem;color:var(--dmuted)}
+.hg-flow{position:absolute;left:50%;top:6%;bottom:6%;width:2px;transform:translateX(-50%);z-index:0;background:linear-gradient(0deg,var(--blue),var(--teal));opacity:.25}
+.hg-flow i{position:absolute;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);bottom:0;opacity:0}
+.hg.on .hg-flow i{animation:up 3.2s linear infinite}
+.hg-flow i:nth-child(2){animation-delay:.8s!important;background:var(--blue)}.hg-flow i:nth-child(3){animation-delay:1.6s!important}.hg-flow i:nth-child(4){animation-delay:2.4s!important;background:var(--blue)}
+@keyframes up{0%{bottom:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{bottom:100%;opacity:0}}
+.hg-arrow{font-family:var(--mono);font-size:.68rem;color:var(--teal);letter-spacing:.1em;text-transform:uppercase;margin-block:6px}
+.eco-note{font-size:.9rem;color:var(--muted);border-left:2px solid var(--teal);padding-left:14px;max-width:56ch}

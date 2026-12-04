@@ -1,0 +1,12 @@
+{
+  "name": "airawat-website",
+  "version": "2026.12.0",
+  "private": true,
+  "description": "Airawat Research Foundation website: National AI CoE for Sustainable Cities",
+  "scripts": {
+    "build": "node build.js",
+    "dev": "node build.js --serve",
+    "watch": "node build.js --watch"
+  },
+  "engines": { "node": ">=16" }
+}

@@ -1,0 +1,16 @@
+/* ================= OUR ANSWER: light theme ================= */
+.vision-band{color:#111!important;background:
+  radial-gradient(55% 65% at 88% 18%,rgba(155,179,204,.5),rgba(155,179,204,0) 70%),
+  radial-gradient(50% 60% at 100% 100%,rgba(201,154,162,.42),rgba(201,154,162,0) 70%),
+  radial-gradient(40% 50% at 0% 100%,rgba(150,163,148,.22),rgba(150,163,148,0) 70%),
+  linear-gradient(150deg,#F5F3EC 0%,#EFEDE6 55%,#E8E9EC 100%)!important}
+.vision-band .eyebrow{color:#2F4E6D}
+.vb-h{color:#111}.vb-h .acc-r{color:#9A5B6A}
+.vb-lead{color:#3A3A3A}
+.vb-vision{color:#52525B}
+.vb-map{opacity:.85;filter:invert(1) sepia(.35) hue-rotate(180deg) saturate(1.4) brightness(.55)}
+.iso-lab p{display:none!important}
+.iso-cap{min-height:78px;transition:background .3s,border-color .3s}
+.iso-cap.detail{font-family:var(--body,inherit);text-transform:none;letter-spacing:0;font-size:.9rem;line-height:1.55;color:rgba(245,243,236,.9);
+  padding:14px 16px;border:1px solid var(--c);border-left-width:3px;background:linear-gradient(150deg,rgba(17,17,17,.85),rgba(47,78,109,.75));max-width:none}
+.iso-cap.detail b{display:block;font-family:var(--display);font-weight:500;font-size:1.05rem;color:#fff;margin-bottom:4px}

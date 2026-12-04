@@ -1,0 +1,35 @@
+/* ================= VISION BAND ================= */
+.vision-band{position:relative;overflow:hidden;color:#F5F3EC;isolation:isolate;
+  background:radial-gradient(60% 70% at 85% 20%,rgba(82,118,154,.6),rgba(82,118,154,0) 70%),radial-gradient(50% 60% at 100% 100%,rgba(154,91,106,.45),rgba(154,91,106,0) 70%),linear-gradient(120deg,#111111 0%,#1E2C3C 40%,#2F4E6D 100%)}
+.vb-map{position:absolute;z-index:-1;top:6%;bottom:-4%;right:-6%;width:min(52vw,760px);background:right center/contain no-repeat;opacity:.55;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 30%)}
+.vb-in{max-width:min(1240px,100%)}
+.vb-in>*{max-width:62ch}
+.vision-band .eyebrow{color:#9BB3CC}
+.vb-h{font-family:var(--display);font-weight:500;font-size:clamp(2.2rem,1rem + 3.6vw,4.4rem);line-height:1.04;letter-spacing:-.02em;margin:18px 0 26px;max-width:17ch!important}
+.vb-h .acc-r{color:#C99AA2}
+.vb-lead{font-size:clamp(1.05rem,.95rem + .4vw,1.3rem);line-height:1.55;color:rgba(245,243,236,.86);margin:0 0 22px}
+.vb-vision{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.9;color:rgba(245,243,236,.8);margin:0}
+.vb-rule{height:1px;background:linear-gradient(90deg,rgba(201,154,162,.7),rgba(155,179,204,.4));margin:34px 0 28px}
+.vb-prob{font-family:var(--display);font-size:clamp(1.2rem,1rem + .8vw,1.65rem);line-height:1.35;margin:0 0 16px}
+.vb-ans{font-size:1rem;line-height:1.6;color:rgba(245,243,236,.75);margin:0}
+@media (max-width:900px){.vb-map{opacity:.25;width:90vw}}
+/* back button on case pages */
+.csp-back{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg);
+  background:rgba(255,255,255,.6);border:1px solid var(--fg);padding:9px 14px 9px 12px;cursor:pointer;transition:background .25s,color .25s,gap .25s}
+.csp-back svg{width:14px;height:14px;transform:rotate(-135deg);transition:transform .25s}
+.csp-back:hover{background:#111;color:#F5F3EC;gap:12px}
+.csp-back:hover svg{transform:rotate(-135deg) translate(2px,2px)}
+/* atlas: make clickability obvious */
+.atl-pt button{transition:transform .25s}
+.atl-pt button:hover{transform:scale(1.18)}
+.atl-pt button::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#9A5B6A;opacity:0;transition:opacity .25s}
+.atl-pt button:hover::after,.atl-pt.lit button::after,.atl-pt.pin button::after{opacity:.9}
+.atl-tip a{position:relative;padding:8px 26px 8px 8px;margin:0 -8px;transition:background .2s,padding .2s;cursor:pointer}
+.atl-tip a:hover{background:rgba(155,179,204,.14);padding-left:12px}
+.atl-tip a .go{position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;color:#9BB3CC;opacity:.5;transition:transform .2s,opacity .2s,color .2s}
+.atl-tip a:hover .go{opacity:1;color:#C99AA2;transform:translate(3px,-3px)}
+.atl-tip a:hover b{text-decoration:underline;text-decoration-color:rgba(201,154,162,.6);text-underline-offset:3px}
+.atl-hint{display:flex;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(155,179,204,.3);font-family:var(--mono);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,243,236,.6)}
+.atl-hint::before{content:"";width:6px;height:6px;border-radius:50%;background:#C99AA2;animation:atlBlink 1.4s ease-in-out infinite}
+@keyframes atlBlink{50%{opacity:.25}}

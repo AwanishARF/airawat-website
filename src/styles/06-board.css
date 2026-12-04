@@ -1,0 +1,12 @@
+/* ================= BOARD: layered gradient band ================= */
+.board-band{position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(50% 70% at 12% 18%,rgba(155,179,204,.55) 0%,rgba(155,179,204,0) 70%),
+    radial-gradient(45% 65% at 88% 30%,rgba(201,154,162,.5) 0%,rgba(201,154,162,0) 70%),
+    radial-gradient(60% 60% at 55% 110%,rgba(150,163,148,.38) 0%,rgba(150,163,148,0) 70%),
+    linear-gradient(160deg,#F5F3EC 0%,#ECEEF0 50%,#F2E9EA 100%)!important}
+.board-band::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;
+  background-image:linear-gradient(rgba(82,118,154,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(82,118,154,.08) 1px,transparent 1px);background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(70% 80% at 50% 40%,#000,transparent)}
+.board-band .person>.pphoto{box-shadow:0 0 0 6px rgba(245,243,236,.85),0 0 0 7px rgba(82,118,154,.45),0 18px 40px -18px rgba(47,78,109,.55)}
+.board-band .person:nth-child(even)>.pphoto{box-shadow:0 0 0 6px rgba(245,243,236,.85),0 0 0 7px rgba(154,91,106,.45),0 18px 40px -18px rgba(126,69,84,.5)}

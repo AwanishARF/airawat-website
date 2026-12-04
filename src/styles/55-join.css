@@ -1,0 +1,18 @@
+/* ---------- JOIN ---------- */
+.join{min-height:70vh;display:grid;place-items:center}
+.join .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,90px);align-items:center;padding-block:clamp(64px,10vw,130px)}
+@media (max-width:860px){.join .wrap{grid-template-columns:1fr}}
+.jform{background:rgba(255,255,255,.04);border:1px solid var(--dline);border-radius:var(--r-lg);padding:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:16px}
+.jform label{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dmuted)}
+.jrow{display:flex;gap:10px;flex-wrap:wrap}
+.jform input[type=email]{flex:1 1 220px;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:14px 20px;color:#fff;font:inherit;font-size:1rem;outline:none;transition:border-color .2s}
+.jform input[type=email]:focus{border-color:var(--teal-hi)}
+.jform input[aria-invalid=true]{border-color:#ff8a7a}
+.jerr{color:#ff9d8f;font-size:.88rem;min-height:1.3em}
+.jint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--dmuted)}
+.jint b{color:#fff;font-weight:500}
+.jint button{font-size:.8rem;border-bottom:1px solid currentColor;color:var(--dmuted)}
+.jok{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.jok .tick{width:52px;height:52px;border-radius:50%;background:linear-gradient(100deg,var(--teal-hi),var(--blue-hi));display:grid;place-items:center;color:#111111}
+.jok .tick svg{width:24px;height:24px}
+.devnote{font-family:var(--mono);font-size:.7rem;color:var(--dmuted);border-top:1px dashed var(--dline);padding-top:12px;line-height:1.6}

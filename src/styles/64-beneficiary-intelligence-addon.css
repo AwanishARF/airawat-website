@@ -1,0 +1,31 @@
+/* Beneficiary Intelligence add-on (9 Nov 2026): feature images and a full-size view, scoped to this product */
+.px[data-t="bi"] .fx-v img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block;cursor:zoom-in}
+[data-bi-zoom]{cursor:zoom-in}
+/* Reads from: data sets as small sub-cards under their group, same chip look, smaller */
+.px[data-t="bi"] .io-chips .bi-sub{display:flex;flex-wrap:wrap;gap:5px;width:100%;margin:-2px 0 4px;padding:6px 0 4px 12px;border-left:1px dashed #C8D3DE}
+.px[data-t="bi"] .io-chips .bi-sub i{font-size:.7rem!important;padding:4px 8px!important}
+/* the data sets are examples only: a label before them, an open-ended last chip and a note */
+.px[data-t="bi"] .io-chips .bi-eg{font-style:normal;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:#615A52;align-self:center;margin-right:2px}
+.px[data-t="bi"] .io-chips .bi-sub i.bi-more{background:transparent!important;border-style:dashed!important;color:#615A52}
+.px[data-t="bi"] .io-chips .bi-ast{font-size:.75em;margin-left:1px;vertical-align:super;line-height:0}
+.px[data-t="bi"] .io-chips .bi-fn{flex-basis:100%;font-size:.72rem;line-height:1.4;color:#615A52;margin-top:6px}
+.px[data-t="bi"] .io-chips .bi-br{flex-basis:100%;height:0}
+/* Andhra Pradesh on the case-study maps: rings and a printed-style label like the sites drawn on the base map */
+.atl-pt.bi-pin .bi-ring{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;pointer-events:none;
+  border:1px solid rgba(154,91,106,.6);box-shadow:0 0 0 6px rgba(154,91,106,.06),0 0 0 7px rgba(154,91,106,.35)}
+.atl-map>svg.bi-ap{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1800/2065;pointer-events:none;z-index:1;mix-blend-mode:multiply}
+.atl-map>svg.bi-ap .m-disc{fill:rgba(154,91,106,.24);stroke:none}
+.atl-map>svg.bi-ap .m-ring{fill:none;stroke:#9A5B6A;stroke-width:1.6px;vector-effect:non-scaling-stroke}
+.atl-map>svg.bi-ap .m-dot{fill:#9A5B6A;stroke:#fff;stroke-width:4}
+.atl-map>svg.bi-ap path{fill:rgba(201,154,162,.42);stroke:rgba(154,91,106,.55);stroke-width:1px;vector-effect:non-scaling-stroke}
+.atl-pt.bi-pin .bi-lab{position:absolute;left:34px;top:-9px;white-space:nowrap;pointer-events:none;font-family:var(--mono);
+  font-size:clamp(.42rem,.34rem + .2vw,.53rem);letter-spacing:.16em;text-transform:uppercase;color:#111;background:#fff;padding:3px 6px;border-radius:0}
+.atl-pt.bi-pin:hover .bi-lab,.atl-pt.bi-pin.pin .bi-lab{opacity:0}
+.atl-tip .bi-tip-im{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top left;border-radius:4px;margin:0 0 8px;background:#1C2A38}
+.bi-zoom{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,40px);
+  background:rgba(17,17,17,.86);cursor:zoom-out}
+.bi-zoom[hidden]{display:none}
+.bi-zoom figure{margin:0;max-width:min(1920px,100%);display:flex;flex-direction:column;gap:10px}
+.bi-zoom img{max-width:100%;max-height:calc(100vh - 110px);width:auto;height:auto;border-radius:var(--r);background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.bi-zoom figcaption{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dmuted)}
+.bi-zoom button{position:absolute;top:14px;right:16px;color:var(--dfg);font-size:1.6rem;line-height:1;padding:8px 12px;border-radius:8px}

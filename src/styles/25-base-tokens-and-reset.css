@@ -1,0 +1,63 @@
+/* ============================================================
+   AIRAWAT WEBSITE v2 (flow of 24 Sep 2026)
+   Tokens carried over from the current draft (css/modern.css):
+   teal #52769A, blue #9A5B6A, light base with dark feature bands,
+   Space Grotesk display + Inter body.
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --teal:#52769A; --teal-hi:#9BB3CC; --blue:#9A5B6A; --blue-hi:#C99AA2;
+  --accent:linear-gradient(100deg,var(--teal),var(--blue));
+  --bg:#F5F3EC; --bg-2:#ffffff; --bg-3:#EFEAE1;
+  --fg:#111111; --muted:#615A52; --muted-2:#8A8278;
+  --line:rgba(17,17,17,.12); --line-2:rgba(17,17,17,.2);
+  --dark:#111111; --dark-2:#1C2A38; --dark-3:#22354A;
+  --dfg:#F5F3EC; --dmuted:#9BB3CC; --dline:rgba(245,243,236,.12);
+  --amber:#b7791f; --amber-bg:#fff4dc; --amber-line:#f0c46a;
+  --ph-ink:#615A52; --ph-bg:#EFEAE1; --ph-hatch:rgba(154,91,106,.07);
+  --display:'Space Grotesk',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --body:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --container:1320px; --gut:clamp(16px,4.5vw,64px);
+  --sec:clamp(80px,12vw,170px);
+  --r:14px; --r-lg:26px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{font-family:var(--body);font-size:16px;line-height:1.6;color:var(--fg);background:var(--bg);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+img,svg,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+::selection{background:var(--teal);color:#111111}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;letter-spacing:-.025em;line-height:1.04;text-wrap:balance}
+.h-xl{font-size:clamp(2.6rem,1rem + 7vw,7rem);line-height:.95;letter-spacing:-.03em}
+.h-hero.hero-long{font-size:clamp(2.5rem,1rem + 6.4vw,7.2rem)}
+.h-hero{font-size:clamp(2.8rem,1rem + 8.2vw,9rem);line-height:.9;letter-spacing:-.04em}
+.h-lg{font-size:clamp(2rem,1rem + 4vw,4rem);line-height:1}
+.h-md{font-size:clamp(1.45rem,1rem + 1.4vw,2.1rem)}
+.h-sm{font-size:1.2rem;letter-spacing:-.01em;line-height:1.2}
+.lead{font-size:clamp(1.05rem,.95rem + .5vw,1.3rem);line-height:1.55;color:var(--muted);font-weight:300;max-width:62ch}
+.grad{background:var(--accent);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.eyebrow{font-family:var(--display);font-size:.78rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.eyebrow.idx::before{display:none}
+.eyebrow .num{color:var(--teal);font-variant-numeric:tabular-nums}
+.dark .eyebrow .num{color:var(--teal-hi)}
+.wrap{max-width:var(--container);margin-inline:auto;padding-inline:var(--gut)}
+.sec{padding-block:var(--sec)}
+.sec-tight{padding-block:clamp(48px,7vw,88px)}
+.stack{display:flex;flex-direction:column;gap:18px}
+.sec-head{display:flex;flex-direction:column;gap:16px;margin-bottom:clamp(32px,5vw,56px);max-width:860px}
+
+/* dark band */
+.dark{background:var(--dark);color:var(--dfg)}
+.dark .lead,.dark .muted{color:var(--dmuted)}
+.dark .eyebrow{color:var(--dmuted)}
+.dark .grad{--teal:var(--teal-hi);--blue:var(--blue-hi);background:linear-gradient(100deg,var(--teal-hi),var(--blue-hi));-webkit-background-clip:text;background-clip:text}
+.white{background:var(--bg-2)}

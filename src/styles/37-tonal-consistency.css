@@ -1,0 +1,5 @@
+/* ---------- tonal consistency: all milestone photos monochrome ---------- */
+.nmedia img,.mslide img{filter:grayscale(1) contrast(1.06) brightness(1.02);transition:filter .5s var(--ease),transform .6s var(--ease)!important}
+.nmedia:hover img,.mslide:hover img{filter:none}
+.ntile{background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(160deg,#2A2A2A,#0f1216)!important}
+.ntile small{color:rgba(255,255,255,.6)}

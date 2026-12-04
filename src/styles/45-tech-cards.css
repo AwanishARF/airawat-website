@@ -1,0 +1,11 @@
+/* ---------- TECH CARDS ---------- */
+.tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.tech{grid-template-columns:1fr}}
+.tcard{position:relative;border-radius:var(--r-lg);padding:clamp(28px,4vw,44px);min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;overflow:hidden;background:var(--dark-2);color:#fff;border:1px solid var(--dline);transition:transform .35s var(--ease)}
+.tcard:hover{transform:translateY(-3px)}
+.tcard::before{content:"";position:absolute;right:-30%;top:-40%;width:80%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(82,118,154,.35),transparent 65%);pointer-events:none}
+.tcard.b::before{background:radial-gradient(circle,rgba(154,91,106,.4),transparent 65%)}
+.tcard .k{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dmuted)}
+.tcard h3{font-size:clamp(1.6rem,1rem + 1.8vw,2.4rem);max-width:16ch}
+.tcard .go{display:flex;align-items:center;gap:8px;font-family:var(--display)}
+.tcard .go svg{width:16px;height:16px}

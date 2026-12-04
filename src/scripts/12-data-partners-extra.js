@@ -1,0 +1,1 @@
+const PARTNERS_EXTRA = ['Prof. S.N. Tripathi','Prof. Piyush Rai','Prof. Nitin Saxena','Prof. Sayak Ray Chowdhury','Prof. Pallavi Bharadwaj','Dr. Prateek Negi','Dr. Robin Davis P','Prof. Srijith P.K.','Dr. Madhuvanti Kale'];

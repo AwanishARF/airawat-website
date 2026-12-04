@@ -1,0 +1,4 @@
+/* ---------- inline videos ---------- */
+.vbox{border-radius:var(--r-lg);overflow:hidden;background:#111111;max-width:100%}
+.vbox video{width:100%;height:100%;object-fit:contain;display:block;background:#111111}
+.fcard .vbox{border-radius:12px;position:relative;z-index:2}

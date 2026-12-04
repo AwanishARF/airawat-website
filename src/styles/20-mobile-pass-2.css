@@ -1,0 +1,35 @@
+/* ================= MOBILE PASS 2 ================= */
+@media (max-width:640px){
+  .hero-in{padding-block:84px 40px;gap:18px}
+  .hero .eyebrow{font-size:.6rem;line-height:1.6}
+  .h-hero,.hero-long{font-size:clamp(2.3rem,10.5vw,3rem)!important;line-height:1.02}
+  .hero p.lead{font-size:1rem}
+  .hero__foot{gap:18px}
+  .hero__specs{justify-content:space-between;gap:12px;width:100%}
+  .hero__spec b{font-size:1.05rem}
+  .hero__spec span{font-size:.58rem;letter-spacing:.1em}
+  .btn-row{flex-direction:column;align-items:stretch;gap:10px}
+  .btn-row .btn{justify-content:center;width:100%}
+  .h-xl{font-size:clamp(2rem,9vw,2.6rem)!important;line-height:1.05}
+  .h-lg{font-size:clamp(1.7rem,7.4vw,2.2rem)!important;line-height:1.08}
+  .h-md{font-size:clamp(1.35rem,6vw,1.7rem)!important}
+  .sec{padding-block:56px}
+  .sec-tight{padding-block:36px}
+  .phead{padding-block:96px 36px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat b{font-size:clamp(1.9rem,9vw,2.4rem)}
+  .stat-line{font-size:1.15rem}
+  .dock{bottom:12px;right:12px}
+  .mstrip .mslide{flex-basis:78vw}
+  .csp-hero{padding-top:84px}
+  .csp-pager{grid-template-columns:1fr 1fr;gap:10px}
+  .csp-pager b{font-size:.95rem}
+  .sb-head h3{font-size:1.4rem}
+  .sl h4{font-size:1.25rem}
+  .vb-h{margin:12px 0 18px}
+  .eco-partners .ind{grid-template-columns:1fr 1fr!important}
+  .indl img{height:32px;max-width:110px}
+  .tl-wrap{margin-inline:-18px;padding-inline:18px}
+  table{font-size:.86rem}
+}
+@media (max-width:380px){.eco-partners .ind{grid-template-columns:1fr!important}.hero__specs{flex-wrap:wrap}}

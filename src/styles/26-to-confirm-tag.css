@@ -1,0 +1,4 @@
+/* ---------- to-confirm tag ---------- */
+.tbc{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;font-weight:500;
+  color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:999px;padding:1px 8px;vertical-align:middle;white-space:nowrap;-webkit-text-fill-color:var(--amber)}
+body.hide-notes .tbc{display:none}

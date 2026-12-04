@@ -1,0 +1,26 @@
+/* ================= HERITAGE MOTIFS: one per page, in open space ================= */
+.motif{position:absolute;pointer-events:none;top:14%;bottom:8%;right:max(var(--gut,24px),calc((100vw - 1240px)/2));width:clamp(180px,26vw,380px);z-index:0;
+  background:center/contain no-repeat;opacity:.55;-webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+.motif.jaali{top:auto;bottom:7%;height:30%;width:clamp(150px,17vw,250px);background-image:url("../assets/images/ui/css-motif-jaali.svg");-webkit-mask-image:radial-gradient(closest-side,#000 35%,transparent)}
+.motif.vastu{background-image:url("../assets/images/ui/css-motif-vastu.svg");opacity:.45}
+.motif.stambha{background-image:url("../assets/images/ui/css-motif-stambha.svg");width:clamp(80px,9vw,130px);-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
+.motif.baoli{background-image:url("../assets/images/ui/css-motif-baoli.svg");opacity:.9;-webkit-mask-image:none;top:auto;bottom:0;height:58%}
+/* platform: the stambha in the left gutter of the dark launch band */
+.iso-hero::after{content:"";position:absolute;left:max(8px,calc((100vw - 1240px)/2 - 120px));top:16%;bottom:10%;width:90px;pointer-events:none;
+  background:url("../assets/images/ui/motif-stambha-gutter.svg") center/contain no-repeat;opacity:.35;-webkit-mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+/* home: kolam band, network and connection, along the foot of the partner section */
+.eco-partners{position:relative}
+.eco-partners::after{content:"";display:block;height:72px;margin-top:clamp(36px,5vw,64px);background:url("../assets/images/ui/motif-kolam.svg") center/auto 150px repeat-x;opacity:.4;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+/* case pages: baoli, each layer reads from the one below, in the open band above the pager */
+.page[data-route^="case-"]:not([data-route="case-studies"]) .csp-pager{position:relative;padding-top:120px}
+.page[data-route^="case-"]:not([data-route="case-studies"]) .csp-pager::before{content:"";position:absolute;left:50%;top:0;width:min(420px,80%);height:96px;transform:translateX(-50%);
+  background:url("../assets/images/ui/motif-baoli-pager.svg") center/contain no-repeat;opacity:.55}
+@media (max-width:900px){.motif,.iso-hero::after{display:none}}
+
+/* Our answer: vastu grid, a shared plan many hands build on, in the open space on the right */
+.vision-band .vb-map{background-image:url("../assets/images/ui/motif-vastu-grid.svg")!important;filter:none!important;opacity:.5!important;
+  top:50%!important;bottom:auto!important;right:max(var(--gut,24px),calc((100vw - 1240px)/2))!important;width:clamp(240px,30vw,440px)!important;aspect-ratio:1;transform:translateY(-50%);
+  background-size:contain!important;background-position:center!important;-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent)!important}
+.vision-band .vb-in>*{max-width:min(62ch,58%)}
+@media (max-width:900px){.vision-band .vb-map{display:none}.vision-band .vb-in>*{max-width:62ch}}
