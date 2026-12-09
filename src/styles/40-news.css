@@ -19,3 +19,19 @@
 .ncard h3{font-size:1.12rem;letter-spacing:-.01em;line-height:1.25;padding:0 6px}
 .ncard p{font-size:.92rem;color:var(--muted);line-height:1.45;padding:0 6px}
 .ncard[hidden]{display:none}
+
+/* Dark-surface Milestones section on Home */
+#news.dark .filters button{color:#D7E2EE;border-color:rgba(155,179,204,.35);background:rgba(255,255,255,.04)}
+#news.dark .filters button:hover{border-color:#9BB3CC;color:#F5F3EC}
+#news.dark .filters button[aria-pressed="true"]{background:#F5F3EC;color:#111111;border-color:#F5F3EC}
+#news.dark .ncard{background:rgba(255,255,255,.05);border-color:rgba(155,179,204,.24);color:#F5F3EC}
+#news.dark .ncard h3{color:#F5F3EC}
+#news.dark .ncard p{color:#C9D6E3}
+#news.dark .ndate{color:#9BB3CC}
+#news.dark .ntag{background:rgba(155,179,204,.2);color:#E3EEF8}
+#news.dark .ntag.Media{background:rgba(201,154,162,.22);color:#F2C6CE}
+#news.dark .ntag.Milestone{background:rgba(245,243,236,.14);color:#E3DED3}
+#news.dark .nsrc{color:#F5F3EC}
+#news.dark .nsrc:hover{color:#C99AA2}
+#news.dark #newsMore{color:#F5F3EC;border-color:rgba(245,243,236,.35)}
+#news.dark #newsMore:hover{background:#F5F3EC;color:#111111;border-color:#F5F3EC}

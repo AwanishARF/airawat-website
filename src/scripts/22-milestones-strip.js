@@ -1,9 +1,11 @@
 /* ================================ MILESTONES STRIP ================================ */
 (function(){
+  const track=$('#mtrack'), s=$('#mstrip');
+  if(!track||!s) return;
   const items=NEWS.filter(n=>n.img&&NEWS_IMG[n.img]);
   const slide=n=>`<a class="mslide" href="${n.url}" target="_blank" rel="noopener"><div class="mimg"><img src="${NEWS_IMG[n.img]}" alt="${esc(n.t)}" loading="lazy" decoding="async"><span class="mtag">${NCAT[n.cat]}</span></div><b>${esc(n.t)}</b>${n.date?`<small>${fmtDate(n.date)}</small>`:''}</a>`;
-  $('#mtrack').innerHTML=items.map(slide).join('')+items.map(slide).join('');   // doubled for a seamless loop
-  const s=$('#mstrip'); let paused=false, visible=false, scrollingPage=false, scrollT=null, rafId=0, last=performance.now(), pos=0, resumeAt=0, half=0;
+  track.innerHTML=items.map(slide).join('')+items.map(slide).join('');   // doubled for a seamless loop
+  let paused=false, visible=false, scrollingPage=false, scrollT=null, rafId=0, last=performance.now(), pos=0, resumeAt=0, half=0;
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const measure=()=>{ half=s.scrollWidth/2; };
   const start=()=>{ if(still||rafId||!visible||paused||scrollingPage) return; last=performance.now(); pos=s.scrollLeft; measure(); rafId=requestAnimationFrame(tick); };
