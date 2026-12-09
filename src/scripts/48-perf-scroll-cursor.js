@@ -67,50 +67,7 @@
     syncCards();
   }
 
-  /* 4. Precision brand cursor (desktop fine pointer only; sleeps at 0% CPU when still) */
-  if(!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches){
-    const dot = document.createElement('div'); dot.className = 'arw-cur-dot'; dot.setAttribute('aria-hidden','true');
-    const ring = document.createElement('div'); ring.className = 'arw-cur-ring'; ring.setAttribute('aria-hidden','true');
-    document.body.append(ring, dot);
-
-    let mx = -100, my = -100, rx = -100, ry = -100, vis = false, raf = 0;
-    const INTERACTIVE = 'a, button, [role="button"], input, select, textarea, summary, .dg-node, .ax-t';
-
-    function step(){
-      raf = 0;
-      rx += (mx - rx) * 0.22;
-      ry += (my - ry) * 0.22;
-      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
-      ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-      if(Math.abs(mx - rx) > 0.35 || Math.abs(my - ry) > 0.35){
-        raf = requestAnimationFrame(step);
-      }
-    }
-
-    document.addEventListener('pointermove', e=>{
-      mx = e.clientX; my = e.clientY;
-      if(!vis){
-        vis = true; rx = mx; ry = my;
-        dot.classList.add('is-vis'); ring.classList.add('is-vis');
-      }
-      const t = e.target;
-      const hover = !!(t && t.closest && t.closest(INTERACTIVE));
-      const dark = !!(t && t.closest && t.closest('.dark, .iso-hero, .dg, footer.footer'));
-      dot.classList.toggle('is-hover', hover);
-      ring.classList.toggle('is-hover', hover);
-      dot.classList.toggle('on-dark', dark);
-      ring.classList.toggle('on-dark', dark);
-      if(!raf) raf = requestAnimationFrame(step);
-    }, {passive:true});
-
-    document.addEventListener('pointerdown', ()=>ring.classList.add('is-down'), {passive:true});
-    document.addEventListener('pointerup', ()=>ring.classList.remove('is-down'), {passive:true});
-    document.addEventListener('pointerleave', ()=>{
-      vis = false; dot.classList.remove('is-vis'); ring.classList.remove('is-vis');
-    });
-  }
-
-  /* 5. Tier 1-3 auto-cycling accordion (starts collapsed, opens one by one every 5s, pauses on hover) */
+  /* 4. Tier 1-3 auto-cycling accordion (starts collapsed, opens one by one every 5s, pauses on hover) */
   document.querySelectorAll('.iso-tiers').forEach(list=>{
     const items = [...list.querySelectorAll('li[data-tier]')];
     if(!items.length) return;

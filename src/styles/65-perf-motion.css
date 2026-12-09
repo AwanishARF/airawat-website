@@ -55,48 +55,7 @@ footer.footer{
   transform:none;
 }
 
-/* 3. Precision brand cursor (desktop fine pointer only, square 6px core + hairline reticle) */
-.arw-cur-dot,
-.arw-cur-ring{
-  position:fixed;
-  top:0;left:0;
-  pointer-events:none;
-  z-index:9999;
-  opacity:0;
-  will-change:transform,opacity;
-  transition:opacity .2s ease;
-}
-.arw-cur-dot{
-  width:6px;height:6px;
-  margin:-3px 0 0 -3px;
-  background:#2F4E6D;
-  transition:opacity .2s ease,background-color .2s ease;
-}
-.arw-cur-ring{
-  width:26px;height:26px;
-  margin:-13px 0 0 -13px;
-  border:1px solid rgba(82,118,154,.55);
-  transition:opacity .2s ease,width .22s cubic-bezier(.22,1,.36,1),height .22s cubic-bezier(.22,1,.36,1),margin .22s cubic-bezier(.22,1,.36,1),border-color .2s ease;
-}
-.arw-cur-dot.is-vis,
-.arw-cur-ring.is-vis{opacity:1}
-.arw-cur-ring.is-hover{
-  width:40px;height:40px;
-  margin:-20px 0 0 -20px;
-  border-color:#9A5B6A;
-}
-.arw-cur-dot.is-hover{background:#7E4554}
-.arw-cur-ring.is-down{
-  width:20px;height:20px;
-  margin:-10px 0 0 -10px;
-}
-.arw-cur-dot.on-dark{background:#F5F3EC}
-.arw-cur-ring.on-dark{border-color:rgba(155,179,204,.65)}
-.arw-cur-ring.on-dark.is-hover{border-color:#C99AA2}
-.arw-cur-dot.on-dark.is-hover{background:#C99AA2}
-
-@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){
-  .arw-cur-dot,.arw-cur-ring{display:none!important}
+@media (prefers-reduced-motion:reduce){
   .sr{opacity:1!important;transform:none!important;transition:none!important}
 }
 
@@ -141,7 +100,7 @@ footer.footer{
 .mbtn{min-width:44px!important;min-height:44px!important}
 .copybtn{min-height:36px;padding:6px 12px!important}
 .filters button{min-height:40px;padding:8px 16px!important}
-.f-col a{padding-block:4px;display:inline-block}
+.f-col a{padding-block:4px;display:block}
 
 /* 6. Tier 1-3 auto-cycling accordion (starts collapsed, opens one by one every 5s, pauses on hover) */
 .iso-grid{align-items:start!important}
