@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/images/brand/airawat-logo.png">
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=mxfrwlkg">
+<link rel="stylesheet" href="css/styles.css?v=mxfse5nb">
 </head>
 <body>
 <!-- ============================ SVG SPRITE ============================ -->
@@ -225,14 +225,22 @@
     </div>
   </div>
 
-  <div class="mstrip-sec">
-    <div class="wrap mstrip-head">
-      <span class="eyebrow">Milestones</span>
-      <div class="mstrip-ctl"><a href="#news" class="link-arrow" id="msAll">All milestones <svg><use href="#i-arrow"/></svg></a>
-        <button type="button" class="mbtn" id="msPrev" aria-label="Previous"><svg style="transform:rotate(180deg)"><use href="#i-right"/></svg></button>
-        <button type="button" class="mbtn" id="msNext" aria-label="Next"><svg><use href="#i-right"/></svg></button></div>
+  <!-- Milestones (dark background) -->
+  <div class="sec dark" id="news">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Milestones</span>
+        <h2 class="h-lg">Milestones</h2>
+      </div>
+      <div class="filters" role="group" aria-label="Filter news" id="newsFilters">
+        <button type="button" aria-pressed="true" data-nf="All">All</button>
+        <button type="button" aria-pressed="false" data-nf="MoU">MoUs</button>
+        <button type="button" aria-pressed="false" data-nf="Media">In the media</button>
+        <button type="button" aria-pressed="false" data-nf="Milestone">Milestones</button>
+      </div>
+      <div class="ngrid" id="newsGrid"></div>
+      <div style="margin-top:24px"><button type="button" class="btn btn-outline" id="newsMore">Show all milestones</button></div>
     </div>
-    <div class="mstrip" id="mstrip" tabindex="0" aria-label="Milestones carousel"><div class="mtrack" id="mtrack"></div></div>
   </div>
 
   
@@ -274,23 +282,6 @@
         <a href="#products" class="tcard b" data-cta="Explore products"><span class="k">Products</span><h3>Decision support for every part of the city.</h3><span class="go">Explore products <svg><use href="#i-arrow"/></svg></span></a>
         <a href="#solutions" class="tcard c" data-cta="Explore solutions"><span class="k">Solutions</span><h3>Nine bundles, each built around a problem a city names.</h3><span class="go">Explore solutions <svg><use href="#i-arrow"/></svg></span></a>
       </div>
-    </div>
-  </div>
-
-  <!-- News and partnerships -->
-  <div class="sec white" id="news" style="border-top:1px solid var(--line)">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="h-lg">Milestones</h2>
-      </div>
-      <div class="filters" role="group" aria-label="Filter news" id="newsFilters">
-        <button type="button" aria-pressed="true" data-nf="All">All</button>
-        <button type="button" aria-pressed="false" data-nf="MoU">MoUs</button>
-        <button type="button" aria-pressed="false" data-nf="Media">In the media</button>
-        <button type="button" aria-pressed="false" data-nf="Milestone">Milestones</button>
-      </div>
-      <div class="ngrid" id="newsGrid"></div>
-      <div style="margin-top:24px"><button type="button" class="btn btn-outline" id="newsMore">Show all milestones</button></div>
     </div>
   </div>
 
@@ -2000,6 +1991,6 @@
 <!-- ============================ IMAGE ZOOM DIALOG ============================ -->
 <div class="bi-zoom" id="biZoom" hidden role="dialog" aria-modal="true" aria-label="Image, full size"><button type="button" aria-label="Close">&times;</button><figure><img alt="" decoding="async"><figcaption></figcaption></figure></div>
 
-<script src="js/app.js?v=mxfrwlkg" defer></script>
+<script src="js/app.js?v=mxfse5nb" defer></script>
 </body>
 </html>
