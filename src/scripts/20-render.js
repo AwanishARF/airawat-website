@@ -125,12 +125,7 @@ $('#productPages').innerHTML = PRODUCTS.map(p=>`
       </article>`).join('')}</div>
   </div></div>
 
-  <div class="closing dark"><div class="wrap">
-    <h2 class="h-lg">See ${esc(p.name)} on your city's data.</h2>
-    <div class="btn-row">
-      <a href="#join" class="btn btn-primary" data-cta="Request a demo" data-interest="${p.slug}">Request a demo ${arrow}</a>
-      <a href="#platform" class="btn btn-outline" data-cta="See the platform">See the platform</a>
-    </div>
+  <div class="sec dark"><div class="wrap">
     <div><span class="eyebrow">Related products</span>
       <div class="related">${p.related.map(s=>`<a class="rcard" href="#product-${s}"><span><b>${esc(bySlug[s].name)}</b><small>${esc(bySlug[s].card)}</small></span>${arrow}</a>`).join('')}</div>
     </div>
