@@ -86,7 +86,7 @@ $('#productPages').innerHTML = PRODUCTS.map(p=>`
   </div></div>
 
   <div class="wrap prod-video">
-    ${p.demo ? VID(p.demo, PT_POSTER, 'r169') : ph({kind:'video', desc:`${p.name}: demo walkthrough`, spec:`70–80s, captioned, 1080p 16:9. Footage: ${p.videoFootage||'product in use, from the deployment city'}. Lazy-load, no autoplay with sound.`, cls:'r169'})}
+    ${p.demo ? VID(p.demo, PTH[p.slug] || PT_POSTER, 'r169') : ph({kind:'video', desc:`${p.name}: demo walkthrough`, spec:`70–80s, captioned, 1080p 16:9. Footage: ${p.videoFootage||'product in use, from the deployment city'}. Lazy-load, no autoplay with sound.`, cls:'r169'})}
     ${p.gallery&&p.gallery.length?`<div class="pgal n${p.gallery.length}">${p.gallery.map(g=>`<figure><img src="${PIMG[g[0]]}" alt="${esc(g[1])}" loading="lazy"><figcaption>${esc(g[1])}</figcaption></figure>`).join('')}</div>`:''}
     ${p.script&&p.script.length?`<details class="shots"><summary>Shot list for this video <span>7 shots · ~75s</span></summary>
       <div class="shots-tbl"><table><thead><tr><th>Time</th><th>On screen</th><th>Voiceover</th></tr></thead><tbody>

@@ -15,20 +15,7 @@ function loadPlatformVideo(){
       .catch(()=>{ if(st) st.textContent=''; });
   },{once:true});
 }
-window.addEventListener('routechange',()=>{ if(state.cur==='platform'){ setTimeout(drawPf,40); loadPlatformVideo(); } loadPageVideos(); });
-const vidCache={};
-function loadPageVideos(){
-  const page=$('.page.is-active'); if(!page) return;
-  $$('video[data-src]',page).forEach(v=>{
-    if(v.dataset.bound) return; v.dataset.bound='1';
-    v.preload='none';
-    const attach=()=>{
-      if(v.dataset.loaded) return; v.dataset.loaded='1';
-      const s=v.dataset.src;
-      (vidCache[s] ||= fetch(s).then(r=>{if(!r.ok) throw 0; return r.arrayBuffer();}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))))
-        .then(u=>{ v.src=u; v.load(); }).catch(()=>{ delete vidCache[s]; v.dataset.loaded=''; });
-    };
-    v.addEventListener('play',attach,{once:true});
-    v.addEventListener('pointerenter',attach,{once:true});
-  });
-}
+window.addEventListener('routechange',()=>{
+  $$('video').forEach(v=>{ if(!v.paused && !v.closest('.page.is-active')) v.pause(); });
+  if(state.cur==='platform'){ setTimeout(drawPf,40); loadPlatformVideo(); }
+});

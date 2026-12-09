@@ -146,14 +146,24 @@ if (process.argv.includes('--serve')) {
     const ext = path.extname(f).toLowerCase();
     const isAsset = p.startsWith('/assets/');
     const cache = ext === '.html' ? 'no-cache' : (isAsset ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
-    const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache };
-    const ae = req.headers['accept-encoding'] || '';
-    if (COMPRESS.has(ext) && /\bgzip\b/i.test(ae)) {
+    const stat = fs.statSync(f);
+    const headers = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': cache, 'Accept-Ranges': 'bytes' };
+    const range = req.headers.range;
+    if (range && ext === '.mp4') {
+      const m = range.match(/bytes=(\d*)-(\d*)/);
+      const start = m && m[1] ? parseInt(m[1], 10) : 0;
+      const end = m && m[2] ? Math.min(parseInt(m[2], 10), stat.size - 1) : stat.size - 1;
+      headers['Content-Range'] = `bytes ${start}-${end}/${stat.size}`;
+      headers['Content-Length'] = end - start + 1;
+      res.writeHead(206, headers);
+      fs.createReadStream(f, { start, end }).pipe(res);
+    } else if (COMPRESS.has(ext) && /\bgzip\b/i.test(req.headers['accept-encoding'] || '')) {
       headers['Content-Encoding'] = 'gzip';
       headers['Vary'] = 'Accept-Encoding';
       res.writeHead(200, headers);
       fs.createReadStream(f).pipe(zlib.createGzip()).pipe(res);
     } else {
+      headers['Content-Length'] = stat.size;
       res.writeHead(200, headers);
       fs.createReadStream(f).pipe(res);
     }
