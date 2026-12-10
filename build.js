@@ -126,6 +126,8 @@ function build() {
   fs.writeFileSync(path.join(dist, 'index.html'), html);
 
   copyDir(path.join(ROOT, 'src', 'assets'), path.join(dist, 'assets'));
+  const seoDir = path.join(ROOT, 'src', 'seo');
+  if (fs.existsSync(seoDir)) copyDir(seoDir, dist);
   console.log(`Built dist/ : ${cfg.pages.length} page partials, ${cfg.styles.length} stylesheets, ${cfg.scripts.length} scripts`);
 }
 
@@ -134,7 +136,7 @@ if (process.argv.includes('--serve')) {
   const http = require('http');
   const TYPES = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json',
     '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml',
-    '.woff2':'font/woff2', '.pdf':'application/pdf', '.mp4':'video/mp4', '.ico':'image/png' };
+    '.woff2':'font/woff2', '.pdf':'application/pdf', '.mp4':'video/mp4', '.ico':'image/png', '.xml':'application/xml; charset=utf-8', '.txt':'text/plain; charset=utf-8' };
   const COMPRESS = new Set(['.html', '.css', '.js', '.json', '.svg']);
   const port = +(process.env.PORT || 8080);
   http.createServer((req, res) => {

@@ -1,0 +1,57 @@
+# Airawat Research Foundation
+
+> India's National AI Centre of Excellence for Sustainable Cities, led by IIT Kanpur (Section 8 not-for-profit under the Ministry of Education, with MoHUA as line ministry).
+
+## Mission
+Turning India's best AI research into better cities, at the scale and speed cities need.
+
+## Contact & Location
+- Website: https://airawat.org/
+- Email: office@airawat.org
+- Phone: +91 0512-2592621, +91 0512-6792621
+- Address: Technopark Phase-I building, Indian Institute of Technology, Kalyanpur, Kanpur, 208016 UP, India
+
+## Platform: AirawatOS
+AirawatOS is a shared Urban Intelligence Platform built on a 4-layer City Twin:
+1. Physical Twin: city assets, GIS layers, registries, CCTV, and IoT sensors.
+2. Process Twin: municipal workflows, routing, SLAs, and escalations.
+3. Simulation Twin: physics-guided forecasts, hotspot modeling, and what-if scenarios.
+4. Decision Twin: dashboards, field apps, WhatsApp/chat surfaces, and audited decision trails.
+
+## 12 Urban AI Products
+- Grievance Intelligence (Live): Omnichannel citizen complaints with SLA routing and camera-verified closure.
+- Property Intelligence (Live): Satellite, GIS, utility, and tax-roll reconciliation for ULB property revenue.
+- Video Intelligence (Live): Multi-vendor city CCTV unification, AI civic-issue detection, and dashcam analytics.
+- Expense Intelligence (Live): Scheme-wise public finance tracking from PFMS/IFMS treasury release to ground outcomes.
+- Beneficiary Intelligence (Pilot): Explainable household prosperity scoring inside state data centres.
+- Air Intelligence (Live): Low-cost sensor networks delivering 500 m pollution hotspot maps, source apportionment, and 24-hour forecasts.
+- Flood Intelligence (Pilot): Physics-guided AI + sewer/depth sensors for street-level urban flood forecasting and pump deployment.
+- Energy Intelligence (Pilot): Utility electricity/gas demand forecasting and high-tension cable failure prediction.
+- Microgrid Intelligence / Vidyut AI (Prototype): Solar, battery storage, and EV microgrid dispatch optimization.
+- Infrastructure Intelligence (Prototype): Drone inspection and 3D bridge digital twins aligned to RDSO and IRC codes.
+- Waste Intelligence (Pilot): Real-time AI vision for material recovery facility sorting lines.
+- Mobility Intelligence (Live): Live bus tracking, contactless ticketing, AI passenger counting, and open GTFS transit data.
+
+## 11 Documented Deployments (10 States & UTs)
+- Kanpur, UP: 600+ CCTV cameras unified with AI civic-issue detection and 3.5 days faster AI-verified grievance resolution.
+- Mohali & Punjab ULBs: Rs 4.40 Cr property tax collected from 520 matched properties.
+- Odisha (Statewide): Rs 10,000 Cr+ tracked across 36 central and state schemes.
+- Delhi, Kanpur & Lucknow: 198 air quality sensors (116 Kanpur, 54 Delhi, 28 Lucknow) and 5-year Delhi Govt MoU.
+- Gurugram & Gandhinagar: 40 flood sensors flagging waterlogging in 5 minutes vs 2-3 days; first city work order in Gandhinagar.
+- Kerala: 8,000 drone images building 4 bridge digital twins with NIT Calicut and Nireekshan.AI.
+- Goa & Hyderabad: Live at 8 material recovery facilities detecting 17 waste categories with IIT Hyderabad and Avartan Labs.
+- Mumbai & Gujarat: 91.2% HT cable-failure prediction accuracy with Adani Electricity Mumbai and Adani Total Gas.
+- Delhi Jal Board: Four AI services on the 1916 water helpline with 80-85% forecast accuracy.
+- Andhra Pradesh: 1.35 crore of 1.72 crore households scorable via Beneficiary Intelligence in the state data centre.
+- Delhi City Buses: 3,500+ buses live across 37 depots with IIIT Delhi and Chartr.
+
+## Institutional Network
+- 8 Academic Institutions: IIT Kanpur (Lead), IISc Bangalore, IIT Gandhinagar, IIT Hyderabad, IIT Delhi, NIT Calicut, IIT Madras, IIIT Delhi.
+- 10 Industry Partners: TCS, IBM, KPMG, PCI India, Adani Electricity Mumbai, Adani Total Gas, EY, A-PAG, Samagra, eGov Foundation.
+- 4 Startups: AIResQ ClimSols, Chartr, Avartan Labs, Nireekshan.AI.
+- Leadership: CEO Manish Srivastava; Project Director Prof. Sachchida Nand Tripathi (IIT Kanpur); Head of Product & Partnerships Ayushi Mishra.
+
+## Published Blogs
+- "Unbundling the State: A Blueprint for DPI-Enabled Federated Governance" by Manish Srivastava
+- "Beyond the Paper: How AIResQ ClimSols is Protecting Urban India from Flooding" by Prof. Udit Bhatia
+- "Rethinking Urban Flood Resilience in the Age of Inequality" by Prof. Udit Bhatia & Ashish S Kumar
