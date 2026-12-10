@@ -1,0 +1,5 @@
+Contact: mailto:office@airawat.org
+Expires: 2027-12-10T00:00:00.000Z
+Preferred-Languages: en, hi
+Canonical: https://airawat.org/.well-known/security.txt
+Policy: https://airawat.org/join
