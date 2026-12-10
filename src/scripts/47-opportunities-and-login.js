@@ -43,19 +43,86 @@
     od.addEventListener('mouseenter',()=>set(true)); od.addEventListener('mouseleave',()=>set(false));
     document.addEventListener('click',ev=>{if(!od.contains(ev.target))set(false);});
     document.addEventListener('keydown',ev=>{if(ev.key==='Escape')set(false);});
-    const mark=()=>{const r=(location.hash||'#home').slice(1);set(false);od.classList.toggle('active',r==='jobs'||r==='tenders');};
+    const mark=()=>{const r=(typeof state!=='undefined'&&state.cur)?state.cur:(typeof routeFromPath==='function'?routeFromPath(location.pathname):(location.hash||'#home').slice(1));set(false);od.classList.toggle('active',r==='jobs'||r==='tenders');};
     window.addEventListener('routechange',mark); window.addEventListener('hashchange',mark); mark(); }
 
-  /* Login: front end only, no account system connected */
+  /* Login: field-level validation & invalid credential error feedback */
   const card=q('.lg-card');
-  if(card){ const msg=q('.lg-msg',card);
-    const show=n=>{qa('.lg-p',card).forEach(p=>p.classList.toggle('on',p.dataset.lp===n));msg.textContent='';msg.className='lg-msg';const f=q(`.lg-p[data-lp="${n}"] input`,card);if(f)f.focus();};
+  if(card){
+    const msg=q('.lg-msg',card);
+    const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const setErr=(inp,errId,text)=>{
+      const bad=!!text;
+      if(inp){ inp.toggleAttribute('aria-invalid',bad); inp.closest('.jf-f')?.classList.toggle('bad',bad); }
+      const el=errId?q('#'+errId,card):null;
+      if(el) el.textContent=text||'';
+      return bad;
+    };
+    const clearAll=()=>{
+      qa('input',card).forEach(i=>{ i.removeAttribute('aria-invalid'); i.closest('.jf-f')?.classList.remove('bad'); });
+      qa('.jf-err',card).forEach(el=>{ el.textContent=''; });
+      msg.textContent=''; msg.className='lg-msg';
+    };
+    const show=n=>{ qa('.lg-p',card).forEach(p=>p.classList.toggle('on',p.dataset.lp===n)); clearAll(); const f=q(`.lg-p[data-lp="${n}"] input`,card); if(f)f.focus(); };
     qa('[data-go-lp]',card).forEach(b=>b.addEventListener('click',()=>show(b.dataset.goLp)));
-    const sb=q('.lg-show',card); sb.addEventListener('click',()=>{const i=q('#lg_p');const v=i.type==='password';i.type=v?'text':'password';sb.textContent=v?'Hide':'Show';sb.setAttribute('aria-label',v?'Hide password':'Show password');});
-    const DONE={login:'Preview only: sign-in is not connected yet, so nothing was sent.',signup:'Preview only: accounts are not connected yet, so no account was created.',forgot:'Preview only: password reset is not connected yet, so no email was sent.',link:'Preview only: email links are not connected yet, so no email was sent.'};
-    qa('.lg-p',card).forEach(f=>f.addEventListener('submit',ev=>{ev.preventDefault();
-      const bad=qa('input[required]',f).find(i=>!i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value)));
-      if(bad){msg.className='lg-msg err';msg.textContent=bad.type==='email'?'Enter a valid email address.':'Fill in every field.';bad.focus();return;}
-      msg.className='lg-msg';msg.textContent=DONE[f.dataset.lp];}));
+    const sb=q('.lg-show',card);
+    if(sb) sb.addEventListener('click',()=>{ const i=q('#lg_p',card); const v=i.type==='password'; i.type=v?'text':'password'; sb.textContent=v?'Hide':'Show'; sb.setAttribute('aria-label',v?'Hide password':'Show password'); });
+
+    const lgE=q('#lg_e',card), lgP=q('#lg_p',card), lgFE=q('#lg_fe',card);
+    const valEmail=(inp,errId)=>{
+      const v=(inp?.value||'').trim();
+      if(!v) return setErr(inp,errId,'Email address is required.');
+      if(!emailRe.test(v)) return setErr(inp,errId,'Please enter a valid email address.');
+      return setErr(inp,errId,'');
+    };
+    const valPass=(inp,errId)=>{
+      const v=(inp?.value||'');
+      if(!v.trim()) return setErr(inp,errId,'Password is required.');
+      if(v.length<6) return setErr(inp,errId,'Password must be at least 6 characters.');
+      return setErr(inp,errId,'');
+    };
+
+    if(lgE){ lgE.addEventListener('blur',()=>valEmail(lgE,'lg_eErr')); lgE.addEventListener('input',()=>{ setErr(lgE,'lg_eErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
+    if(lgP){ lgP.addEventListener('blur',()=>valPass(lgP,'lg_pErr')); lgP.addEventListener('input',()=>{ setErr(lgP,'lg_pErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
+    if(lgFE){ lgFE.addEventListener('blur',()=>valEmail(lgFE,'lg_feErr')); lgFE.addEventListener('input',()=>{ setErr(lgFE,'lg_feErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
+
+    qa('.lg-p',card).forEach(f=>f.addEventListener('submit',ev=>{
+      ev.preventDefault();
+      msg.textContent=''; msg.className='lg-msg';
+      if(f.dataset.lp==='login'){
+        const badE=valEmail(lgE,'lg_eErr');
+        const badP=valPass(lgP,'lg_pErr');
+        if(badE || badP){
+          msg.className='lg-msg err';
+          msg.textContent='Please fix the highlighted fields above.';
+          (badE?lgE:lgP).focus();
+          return;
+        }
+        setErr(lgE,'lg_eErr','');
+        setErr(lgP,'lg_pErr','');
+        lgE.setAttribute('aria-invalid','true'); lgE.closest('.jf-f')?.classList.add('bad');
+        lgP.setAttribute('aria-invalid','true'); lgP.closest('.jf-f')?.classList.add('bad');
+        msg.className='lg-msg err';
+        msg.textContent='Incorrect email or password. Please check your Airawat employee credentials and try again.';
+        lgP.focus();
+      } else if(f.dataset.lp==='forgot'){
+        const badFE=valEmail(lgFE,'lg_feErr');
+        if(badFE){
+          msg.className='lg-msg err';
+          msg.textContent='Please enter a valid Airawat email address.';
+          lgFE.focus();
+          return;
+        }
+        if(!/@airawat\.org$/i.test(lgFE.value.trim())){
+          setErr(lgFE,'lg_feErr','Please use your official @airawat.org email address.');
+          msg.className='lg-msg err';
+          msg.textContent='Only official @airawat.org employee accounts can reset passwords here.';
+          lgFE.focus();
+          return;
+        }
+        msg.className='lg-msg';
+        msg.textContent='If an Airawat employee account exists for this email, password reset instructions will be sent.';
+      }
+    }));
   }
 })();

@@ -2,7 +2,7 @@
 (function(){
   const ASL = {"beneficiary-intelligence": "bi", "grievance-redressal": "pgr", "property-tax": "pt", "video-management": "vms", "expenditure-management": "exp", "air-quality": "aq", "flood": "flood", "energy-analytics": "energy", "vidyut-ai": "vidyut", "infrastructure-inspection": "sii", "waste-management": "waste", "urban-mobility": "mob"};
   const media = p => p.demo ? VID(p.demo, ASSET[ASL[p.slug]] || PTH[p.slug] || PT_POSTER, 'r169')
-    : `<figure class="phf video"><img src="${ASSET[ASL[p.slug]] || PTH[p.slug]}" alt="${esc(p.name)}" loading="lazy"><span class="phf-play"><svg><use href="#i-play"/></svg></span><span class="phf-tag">Demo video to come</span></figure>`;
+    : `<figure class="phf video"><img src="${ASSET[ASL[p.slug]] || PTH[p.slug]}" alt="${esc(p.name)}" loading="lazy"><span class="phf-tag">Demo walkthrough on request</span></figure>`;
   $$('[data-cprod]').forEach(el=>{
     const ps = el.dataset.cprod.split(' ').map(s=>PRODUCTS.find(p=>p.slug===s)).filter(Boolean);
     const [m, ...rest] = ps;

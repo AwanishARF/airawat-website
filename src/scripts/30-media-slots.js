@@ -8,7 +8,7 @@ function phAsset(kind, d){
     if(/Marketplace/.test(d)) return {html:ECO_MAP};
     const k = /Air Quality|Air Intelligence/.test(d)?'aq':/Flood/.test(d)?'flood':/VidyutAI|Microgrid/.test(d)?'vidyut':/Energy/.test(d)?'energy':/Grievance/.test(d)?'pgr':
       /Property/.test(d)?'pt':/Expenditure|Expense|Revenue/.test(d)?'exp':/Infrastructure/.test(d)?'sii':/Waste/.test(d)?'waste':/Video/.test(d)?'vms':null;
-    return k ? {src:ASSET[k], video:1, tag:'Demo video to come'} : null;
+    return k ? {src:ASSET[k], video:1, tag:'Demo walkthrough on request'} : null;
   }
   if(kind==='image'){
     if(/Jal Board|WhatsApp/.test(d)) return {src:ASSET.djb, alt:'Delhi Jal Board 1916 WhatsApp assistant'};
@@ -29,7 +29,7 @@ function fillPH(){
     }
     const keep=[...el.classList].filter(c=>!['ph','video','dark-ph','has-poster','flash'].includes(c)).join(' ');
     if(a.html){ el.outerHTML = a.html; return; }
-    el.outerHTML = `<figure class="phf ${kind} ${a.fit?'fit':''} ${keep}"><img src="${a.src}" alt="${esc(a.alt||d)}" loading="lazy">${a.video?`<span class="phf-play"><svg><use href="#i-play"/></svg></span><span class="phf-tag">${a.tag}</span>`:''}</figure>`;
+    el.outerHTML = `<figure class="phf ${kind} ${a.fit?'fit':''} ${keep}"><img src="${a.src}" alt="${esc(a.alt||d)}" loading="lazy">${a.video?`<span class="phf-tag">${a.tag}</span>`:''}</figure>`;
   });
 }
 fillPH();
