@@ -142,7 +142,7 @@ function applyRouteMeta(html, info) {
     : `${info.title} · Airawat Research Foundation`;
   const desc = info.desc || "Airawat Research Foundation is India's National AI Centre of Excellence for Sustainable Cities, led by IIT Kanpur. Turning urban AI research into live city products.";
   const url = 'https://airawat.org' + info.path;
-  return html
+  let out = html
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escAttr(fullTitle)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${escAttr(desc)}">`)
     .replace(/<link rel="canonical" href="[^"]*">/i, `<link rel="canonical" href="${escAttr(url)}">`)
@@ -151,6 +151,10 @@ function applyRouteMeta(html, info) {
     .replace(/<meta property="og:description" content="[^"]*">/i, `<meta property="og:description" content="${escAttr(desc)}">`)
     .replace(/<meta name="twitter:title" content="[^"]*">/i, `<meta name="twitter:title" content="${escAttr(fullTitle)}">`)
     .replace(/<meta name="twitter:description" content="[^"]*">/i, `<meta name="twitter:description" content="${escAttr(desc)}">`);
+  if (info.route === 'login') {
+    out = out.replace(/<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="noindex, nofollow">');
+  }
+  return out;
 }
 
 function build() {
@@ -231,6 +235,34 @@ function build() {
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemapXml);
   if (fs.existsSync(seoDir)) fs.writeFileSync(path.join(seoDir, 'sitemap.xml'), sitemapXml);
 
+  // Branded 404 page for unknown URLs (UX-008)
+  const notFoundHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<title>Page not found · Airawat Research Foundation</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="assets/images/brand/airawat-logo.png">
+<link rel="stylesheet" href="css/styles.css?v=${ver}">
+</head>
+<body style="min-height:100vh;display:grid;place-items:center;background:#111;color:#F5F3EC;padding:24px">
+  <main style="max-width:560px;text-align:left">
+    <p style="font-family:var(--mono);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#C99AA2;margin-bottom:14px">404 · Page not found</p>
+    <h1 class="h-lg" style="color:#fff;margin-bottom:16px">We couldn't find that page.</h1>
+    <p style="color:#C8C4BC;line-height:1.6;margin-bottom:28px">The link may be outdated or mistyped. You can head back to the Airawat homepage or jump straight to our products, case studies, or contact page.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px">
+      <a href="/" class="btn btn-primary">Go to Home</a>
+      <a href="/products" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3)">Explore Products</a>
+      <a href="/case-studies" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3)">Case Studies</a>
+      <a href="/join" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3)">Contact Us</a>
+    </div>
+  </main>
+</body>
+</html>`;
+  fs.writeFileSync(path.join(dist, '404.html'), notFoundHtml);
+
   console.log(`Built dist/ : ${cfg.pages.length} page partials, ${routes.length} pre-rendered URLs, ${cfg.styles.length} stylesheets, ${cfg.scripts.length} scripts`);
 }
 
@@ -244,13 +276,30 @@ if (process.argv.includes('--serve')) {
   const port = +(process.env.PORT || 8080);
   http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
+    if (p === '/api/contact') {
+      try {
+        delete require.cache[require.resolve('./api/contact.js')];
+        return require('./api/contact.js')(req, res);
+      } catch (_) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Contact handler unavailable' }));
+      }
+    }
     if (p === '/favicon.ico') p = '/assets/images/brand/airawat-logo.png';
     if (p.endsWith('/')) p += 'index.html';
     let f = path.join(ROOT, 'dist', path.normalize(p).replace(/^([.][.][\/\\])+/, ''));
     if (f.startsWith(path.join(ROOT, 'dist')) && fs.existsSync(f) && fs.statSync(f).isDirectory()) {
       f = path.join(f, 'index.html');
     }
-    if (!f.startsWith(path.join(ROOT, 'dist')) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
+    if (!f.startsWith(path.join(ROOT, 'dist')) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) {
+      const nf = path.join(ROOT, 'dist', '404.html');
+      if (fs.existsSync(nf)) {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        return fs.createReadStream(nf).pipe(res);
+      }
+      res.writeHead(404);
+      return res.end('Not found');
+    }
     const ext = path.extname(f).toLowerCase();
     const isAsset = p.startsWith('/assets/');
     const cache = ext === '.html' ? 'no-cache' : (isAsset ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');

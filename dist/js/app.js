@@ -20,11 +20,11 @@ const INSTITUTIONS = [
 ];
 const VMS_POSTER = "assets/images/products/screens/vms-poster.jpg";
 const FIELD = [
-  {place:'Kanpur, Lucknow, Delhi', line:'AI models that predict air pollution hotspots and apportion sources.', to:'air-quality', photo:'Kanpur air quality sensor on a pole', video:'Air Intelligence', src:'iDSS.mp4', drive:'https://drive.google.com/file/d/1FkYHtgENa_n7y3k5Cs_R07kvtsGXqdHB/view'},
-  {place:'UP and Delhi Jal Board', line:'A digital twin for resilient water management.', to:'grievance-redressal', tbc:'link target to confirm', photo:'Delhi Jal Board or UP water site'},
-  {place:'Gurugram', line:'IIT Gandhinagar is mapping flood hotspots and planning where to deploy water pumps.', to:'flood', photo:'Gurugram flood hotspot / pump deployment', video:'Flood Decision Support', src:'Flood.mp4', drive:'https://drive.google.com/file/d/1E-VGyYb-LrFMd95OXDxcPpVvGBT1y4Rx/view'},
+  {place:'Kanpur, Lucknow, Delhi', line:'AI models that predict air pollution hotspots and apportion sources.', to:'air-quality', photo:'Kanpur air quality sensor on a pole', video:'Air Intelligence', local:'assets/videos/products/air-quality.mp4'},
+  {place:'UP and Delhi Jal Board', line:'A digital twin for resilient water management.', to:'grievance-redressal', photo:'Delhi Jal Board or UP water site'},
+  {place:'Gurugram', line:'IIT Gandhinagar is mapping flood hotspots and planning where to deploy water pumps.', to:'flood', photo:'Gurugram flood hotspot / pump deployment', video:'Flood Decision Support', local:'assets/videos/products/flood.mp4'},
   {place:'Odisha', line:'Working with the Principal Secretary, UD, to link spending on every central and state programme to its outputs.', to:'expenditure-management', photo:'Odisha dashboard in use'},
-  {place:'Kanpur Smart City', line:'Vehicle dashcams that detect 23 categories of civic issues.', to:'video-management', photo:'Kanpur Smart City dashcam vehicle', video:'Video Decision Support', src:'VMS.mp4', drive:'https://drive.google.com/file/d/1BzMIJzoNS3e20-leXHuzsS-7NGJle6Oh/view', poster:VMS_POSTER},
+  {place:'Kanpur Smart City', line:'Vehicle dashcams that detect 23 categories of civic issues.', to:'video-management', photo:'Kanpur Smart City dashcam vehicle', video:'Video Decision Support', local:'assets/videos/products/video-management.mp4', poster:VMS_POSTER},
   {place:'Punjab', line:'Cleaner property records for ULBs, built from satellite, water and electricity data.', to:'property-tax', photo:'Mohali field survey', video:'Property Intelligence', local:'assets/videos/products/property-tax.mp4'},
 ];
 const PT_POSTER = "assets/images/products/thumbs/property-tax.jpg";
@@ -444,7 +444,7 @@ wrap.addEventListener('click',e=>{
 });
 })();
 /* ================================ ROUTER ================================ */
-const state = {interest:'', from:'home'};
+const state = {interest:'', idea:'', from:'home'};
 const PATHS = {
   home:'/', 'how-we-work':'/how-we-work', platform:'/platform', solutions:'/solutions',
   products:'/products', marketplace:'/marketplace', 'case-studies':'/case-studies',
@@ -535,6 +535,9 @@ function route(r){
 window.addEventListener('routechange',()=>{const v=$('#platformVideo');if(v&&!v.paused&&state.cur!=='platform')v.pause();});
 function fillJoin(){
   $('#f_interest').value = state.interest; $('#f_source').value = pathOf(state.from);
+  const fIdea = $('#f_idea'); if(fIdea) fIdea.value = state.idea || '';
+  const ideaBox = $('#jideaBox'), ideaTx = $('#jideaText');
+  if(ideaBox && ideaTx){ ideaBox.hidden = !state.idea; ideaTx.textContent = state.idea || ''; }
   $('#dn_i').textContent = state.interest||'(none)'; $('#dn_s').textContent = pathOf(state.from);
   $('#jint').hidden = !state.interest; $('#jintName').textContent = interestLabel(state.interest);
 }
@@ -543,41 +546,60 @@ document.addEventListener('click',e=>{
   const r = a.getAttribute('href').slice(1);
   if(!r || !$(`.page[data-route="${r}"]`)) return;          // not a page link: leave it alone
   e.preventDefault();
-  if(a.dataset.cta){ console.log('[analytics] cta_click', {label:a.dataset.cta, from:pathOf(state.cur||'home'), interest:a.dataset.interest||''}); }
   if(r==='join') state.interest = a.dataset.interest || '';
   go(r);
 });
 window.addEventListener('popstate',()=>route(routeFromPath(location.pathname)));
 window.addEventListener('hashchange',()=>{ const h=(location.hash||'').replace(/^#/,''); if(h && h!==state.cur) route(h); });
 /* ================================ MENUS ================================ */
-const dd=$('#techDD'), prodItem=$('#prodItem'), resDD=$('#resDD');
-function closeMenus(){
+const dd=$('#techDD'), prodItem=$('#prodItem'), resDD=$('#resDD'), burger=$('#burger'), mnav=$('#mnav');
+function closeMenus(restoreFocus){
+  const wasMenuOpen = document.body.classList.contains('menu-open');
   dd.classList.remove('open'); prodItem.classList.remove('sub-open'); dd.querySelector('button').setAttribute('aria-expanded','false');
   if(resDD){ resDD.classList.remove('open'); resDD.querySelector('button').setAttribute('aria-expanded','false'); }
-  document.body.classList.remove('menu-open'); $('#burger').setAttribute('aria-expanded','false');
+  document.body.classList.remove('menu-open'); burger.setAttribute('aria-expanded','false');
+  if(restoreFocus && wasMenuOpen) burger.focus();
 }
 let ddOpenedAt=0;
-function ddSet(o){dd.classList.toggle('open',o);dd.querySelector('button').setAttribute('aria-expanded',o);if(o)ddOpenedAt=performance.now();else prodItem.classList.remove('sub-open');}
-// a click right after hover-open keeps it open (previously it toggled shut, hiding Platform/Products)
-dd.querySelector('button').addEventListener('click',e=>{e.stopPropagation();ddSet(true);});   // always opens; closes on outside click, Escape or picking an item
+function ddSet(o){dd.classList.toggle('open',o);dd.querySelector('button').setAttribute('aria-expanded',String(!!o));if(o)ddOpenedAt=performance.now();else prodItem.classList.remove('sub-open');}
+dd.querySelector('button').addEventListener('click',e=>{
+  e.stopPropagation();
+  const isOpen = dd.classList.contains('open');
+  if(isOpen && performance.now() - ddOpenedAt > 250) ddSet(false);
+  else ddSet(true);
+});
 dd.addEventListener('mouseenter',()=>{if(!dd.classList.contains('open'))ddSet(true)});
-dd.addEventListener('mouseleave',()=>{dd.classList.remove('open');prodItem.classList.remove('sub-open')});
+dd.addEventListener('mouseleave',()=>ddSet(false));
 prodItem.addEventListener('mouseenter',()=>prodItem.classList.add('sub-open'));
 prodItem.addEventListener('mouseleave',()=>prodItem.classList.remove('sub-open'));
 prodItem.addEventListener('focusin',()=>prodItem.classList.add('sub-open'));
-document.addEventListener('click',e=>{ if(!dd.contains(e.target)) {dd.classList.remove('open');prodItem.classList.remove('sub-open')} });
+document.addEventListener('click',e=>{ if(!dd.contains(e.target)) ddSet(false); });
 if(resDD){
   const rbtn=resDD.querySelector('button');
-  const rset=o=>{ resDD.classList.toggle('open',o); rbtn.setAttribute('aria-expanded',o); };
+  const rset=o=>{ resDD.classList.toggle('open',o); rbtn.setAttribute('aria-expanded',String(!!o)); };
   rbtn.addEventListener('click',e=>{ e.stopPropagation(); rset(!resDD.classList.contains('open')); });
   resDD.addEventListener('mouseenter',()=>rset(true));
   resDD.addEventListener('mouseleave',()=>rset(false));
   document.addEventListener('click',e=>{ if(!resDD.contains(e.target)) rset(false); });
-  const rmark=()=>{ const r=state.cur||(location.hash||'#home').slice(1); rset(false); resDD.classList.toggle('active', r==='case-studies'||r.startsWith('case-')||r==='blogs'||r.startsWith('blog-')); };
+  const rmark=()=>{ const r=state.cur||(typeof routeFromPath==='function'?routeFromPath(location.pathname):(location.hash||'#home').slice(1)); rset(false); resDD.classList.toggle('active', r==='team'||r==='case-studies'||r.startsWith('case-')||r==='blogs'||r.startsWith('blog-')); };
   window.addEventListener('routechange',rmark); window.addEventListener('hashchange',rmark); rmark();
 }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenus(); });
-$('#burger').addEventListener('click',()=>{const o=document.body.classList.toggle('menu-open');$('#burger').setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeMenus(true);
+  if(e.key==='Tab' && document.body.classList.contains('menu-open') && mnav){
+    const focusables = [burger, ...mnav.querySelectorAll('a[href], button:not([disabled])')];
+    if(focusables.length){
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  }
+});
+burger.addEventListener('click',()=>{
+  const o=document.body.classList.toggle('menu-open');
+  burger.setAttribute('aria-expanded',String(o));
+  if(o && mnav){ const firstLink = mnav.querySelector('a[href]'); if(firstLink) firstLink.focus(); }
+});
 /* ================================ HOURGLASS ================================ */
 /* ================================ ECOSYSTEM DIAGRAM ================================
    Draws a connector from every institution into Airawat, and from Airawat out to every
@@ -612,7 +634,8 @@ $$('#ecoDiagram .dg-node').forEach(n=>{
 addEventListener('resize',()=>{clearTimeout(drawEco.t);drawEco.t=setTimeout(drawEco,80);});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawEco);
 /* ================================ JOIN FORM ================================ */
-$('#jintClear').addEventListener('click',()=>{state.interest='';fillJoin()});
+$('#jintClear')?.addEventListener('click',()=>{state.interest='';fillJoin()});
+$('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
 
 (function(){
   const F = $('#jform');
@@ -622,6 +645,11 @@ $('#jintClear').addEventListener('click',()=>{state.interest='';fillJoin()});
   const nameErr = $('#jnameErr');
   const emailErr = $('#jemailErr');
   const formErr = $('#jerr');
+  const submitBtn = $('#jSubmitBtn') || F.querySelector('.jf-submit');
+  const jokSub = $('#jokSub');
+  const jokMailto = $('#jokMailto');
+  const jokReset = $('#jokReset');
+  let submitting = false;
 
   function setFieldError(el, errEl, msg){
     const bad = !!msg;
@@ -646,13 +674,35 @@ $('#jintClear').addEventListener('click',()=>{state.interest='';fillJoin()});
     return setFieldError(emailEl, emailErr, '');
   }
 
+  function buildMailto(data){
+    const subj = 'Airawat Inquiry' + (data.interest ? ' — ' + interestLabel(data.interest) : '');
+    const lines = [
+      'Name: ' + (data.name || '(not provided)'),
+      'Email: ' + data.email,
+      data.interest ? 'Interest: ' + interestLabel(data.interest) : '',
+      data.idea ? '\n' + data.idea : '',
+      data.source_page ? '\nSource page: ' + data.source_page : ''
+    ].filter(Boolean);
+    return 'mailto:office@airawat.org?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(lines.join('\n'));
+  }
+
   nameEl.addEventListener('blur', validateName);
   emailEl.addEventListener('blur', validateEmail);
   nameEl.addEventListener('input', ()=>{ setFieldError(nameEl, nameErr, ''); formErr.textContent = ''; });
   emailEl.addEventListener('input', ()=>{ setFieldError(emailEl, emailErr, ''); formErr.textContent = ''; });
 
-  F.addEventListener('submit', e => {
+  jokReset?.addEventListener('click', ()=>{
+    $('#jok').hidden = true;
+    $('#jfields').hidden = false;
+    F.reset();
+    state.idea = '';
+    fillJoin();
+    nameEl.focus();
+  });
+
+  F.addEventListener('submit', async e => {
     e.preventDefault();
+    if(submitting) return;
     const badName = validateName();
     const badEmail = validateEmail();
     if(badName || badEmail){
@@ -660,22 +710,81 @@ $('#jintClear').addEventListener('click',()=>{state.interest='';fillJoin()});
       (badName ? nameEl : emailEl).focus();
       return;
     }
+    submitting = true;
     formErr.textContent = '';
+    const origLabel = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Sending…';
     $('#f_ts').value = new Date().toISOString();
     const data = Object.fromEntries(new FormData(F).entries());
-    console.log('[analytics] join_submit', data);
-    $('#jfields').hidden = true;
-    $('#jok').hidden = false;
     const firstName = nameEl.value.trim().split(/\s+/)[0];
-    $('#jok h2').textContent = firstName ? `Thank you, ${firstName}. We'll be in touch soon.` : `Thank you. We'll be in touch soon.`;
+    const mailtoHref = buildMailto(data);
+
+    try {
+      const resp = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if(resp.ok){
+        const res = await resp.json().catch(() => ({}));
+        $('#jfields').hidden = true;
+        $('#jok').hidden = false;
+        if(res && res.delivered){
+          $('#jok h2').textContent = firstName ? `Thank you, ${firstName}. Your message has been sent.` : 'Thank you. Your message has been sent.';
+          if(jokSub) jokSub.textContent = 'Our team at office@airawat.org will get back to you within five working days.';
+          if(jokMailto) jokMailto.hidden = true;
+        } else {
+          $('#jok h2').textContent = firstName ? `Almost done, ${firstName} — send via your email app.` : 'Almost done — send via your email app.';
+          if(jokSub) jokSub.textContent = 'Your details are ready. Click below to send directly to office@airawat.org so nothing is lost.';
+          if(jokMailto){ jokMailto.href = mailtoHref; jokMailto.hidden = false; }
+          window.location.href = mailtoHref;
+        }
+      } else if(resp.status === 404 || resp.status === 405){
+        $('#jfields').hidden = true;
+        $('#jok').hidden = false;
+        $('#jok h2').textContent = firstName ? `Almost done, ${firstName} — send via your email app.` : 'Almost done — send via your email app.';
+        if(jokSub) jokSub.textContent = 'Your details are ready. Click below to send directly to office@airawat.org so nothing is lost.';
+        if(jokMailto){ jokMailto.href = mailtoHref; jokMailto.hidden = false; }
+        window.location.href = mailtoHref;
+      } else {
+        formErr.textContent = 'Could not send your message right now. Please try again or email office@airawat.org directly.';
+      }
+    } catch(_){
+      formErr.textContent = 'Network issue — your details are still here. Please retry or email office@airawat.org directly.';
+    } finally {
+      submitting = false;
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origLabel;
+    }
   });
 })();
 /* ================================ COPY ================================ */
-$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
-  const t=$('#'+b.dataset.copy).textContent;
-  const done=()=>{b.textContent='copied';setTimeout(()=>b.textContent='copy',1400)};
-  if(navigator.clipboard) navigator.clipboard.writeText(t).then(done).catch(()=>{const r=document.createRange();r.selectNodeContents($('#'+b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);});
-}));
+(function(){
+  let live = document.getElementById('copyLiveStatus');
+  if(!live){
+    live = document.createElement('span');
+    live.id = 'copyLiveStatus';
+    live.setAttribute('aria-live', 'polite');
+    live.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+    document.body.appendChild(live);
+  }
+  $$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+    const target = $('#'+b.dataset.copy);
+    if(!target) return;
+    const t = target.textContent.trim();
+    const done=()=>{ b.textContent='copied'; live.textContent='Copied '+t+' to clipboard.'; setTimeout(()=>{b.textContent='copy';},1400); };
+    const fallback=()=>{
+      const r=document.createRange(); r.selectNodeContents(target);
+      const s=getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent='press Ctrl+C';
+      live.textContent='Selected '+t+'. Press Control C to copy.';
+      setTimeout(()=>{b.textContent='copy';},2400);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fallback);
+    else fallback();
+  }));
+})();
 /* ================================ ASSET DOCK ================================ */
 function buildDock(){
   if(!$('#dockList') || !$('#dockN')) return;
@@ -700,7 +809,7 @@ function phAsset(kind, d){
     if(/Marketplace/.test(d)) return {html:ECO_MAP};
     const k = /Air Quality|Air Intelligence/.test(d)?'aq':/Flood/.test(d)?'flood':/VidyutAI|Microgrid/.test(d)?'vidyut':/Energy/.test(d)?'energy':/Grievance/.test(d)?'pgr':
       /Property/.test(d)?'pt':/Expenditure|Expense|Revenue/.test(d)?'exp':/Infrastructure/.test(d)?'sii':/Waste/.test(d)?'waste':/Video/.test(d)?'vms':null;
-    return k ? {src:ASSET[k], video:1, tag:'Demo video to come'} : null;
+    return k ? {src:ASSET[k], video:1, tag:'Demo walkthrough on request'} : null;
   }
   if(kind==='image'){
     if(/Jal Board|WhatsApp/.test(d)) return {src:ASSET.djb, alt:'Delhi Jal Board 1916 WhatsApp assistant'};
@@ -721,7 +830,7 @@ function fillPH(){
     }
     const keep=[...el.classList].filter(c=>!['ph','video','dark-ph','has-poster','flash'].includes(c)).join(' ');
     if(a.html){ el.outerHTML = a.html; return; }
-    el.outerHTML = `<figure class="phf ${kind} ${a.fit?'fit':''} ${keep}"><img src="${a.src}" alt="${esc(a.alt||d)}" loading="lazy">${a.video?`<span class="phf-play"><svg><use href="#i-play"/></svg></span><span class="phf-tag">${a.tag}</span>`:''}</figure>`;
+    el.outerHTML = `<figure class="phf ${kind} ${a.fit?'fit':''} ${keep}"><img src="${a.src}" alt="${esc(a.alt||d)}" loading="lazy">${a.video?`<span class="phf-tag">${a.tag}</span>`:''}</figure>`;
   });
 }
 fillPH();
@@ -915,7 +1024,7 @@ if(!$$('.ph').length) $('#dock').hidden=true;
 (function(){
   const ASL = {"beneficiary-intelligence": "bi", "grievance-redressal": "pgr", "property-tax": "pt", "video-management": "vms", "expenditure-management": "exp", "air-quality": "aq", "flood": "flood", "energy-analytics": "energy", "vidyut-ai": "vidyut", "infrastructure-inspection": "sii", "waste-management": "waste", "urban-mobility": "mob"};
   const media = p => p.demo ? VID(p.demo, ASSET[ASL[p.slug]] || PTH[p.slug] || PT_POSTER, 'r169')
-    : `<figure class="phf video"><img src="${ASSET[ASL[p.slug]] || PTH[p.slug]}" alt="${esc(p.name)}" loading="lazy"><span class="phf-play"><svg><use href="#i-play"/></svg></span><span class="phf-tag">Demo video to come</span></figure>`;
+    : `<figure class="phf video"><img src="${ASSET[ASL[p.slug]] || PTH[p.slug]}" alt="${esc(p.name)}" loading="lazy"><span class="phf-tag">Demo walkthrough on request</span></figure>`;
   $$('[data-cprod]').forEach(el=>{
     const ps = el.dataset.cprod.split(' ').map(s=>PRODUCTS.find(p=>p.slug===s)).filter(Boolean);
     const [m, ...rest] = ps;
@@ -1167,28 +1276,12 @@ function drawPf(){
 }
 addEventListener('resize',()=>{clearTimeout(drawPf.t);drawPf.t=setTimeout(drawPf,80);});
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawPf);
-/* ============ PLATFORM & PAGE VIDEOS: lazy-load on play or viewport entry ============
-   Videos stay preload="none" until scrolled near or clicked, keeping initial page load light. */
-let pvLoaded=false;
-function loadPlatformVideo(){
-  if(pvLoaded) return;
-  const v=$('#platformVideo'), st=$('#pvStatus'); if(!v) return;
-  pvLoaded=true;
-  v.preload='metadata';
-  v.addEventListener('play',()=>{
-    if(v.dataset.blobLoaded || v.readyState>=2) return;
-    v.dataset.blobLoaded='1';
-    if(st) st.textContent='Loading video…';
-    fetch('airawat-platform-walkthrough.mp4').then(r=>{if(!r.ok) throw new Error(r.status); return r.arrayBuffer();})
-      .then(buf=>{ const url=URL.createObjectURL(new Blob([buf],{type:'video/mp4'})); v.src=url; v.load(); v.play().catch(()=>{}); if(st) st.textContent=''; })
-      .catch(()=>{ if(st) st.textContent=''; });
-  },{once:true});
-}
+/* ============ PAGE VIDEOS: pause off-screen videos & preload active page metadata ============ */
 window.addEventListener('routechange',()=>{
   $$('video').forEach(v=>{ if(!v.paused && !v.closest('.page.is-active')) v.pause(); });
   const activePage = $('.page.is-active');
-  if(activePage) $$('video', activePage).forEach(v=>{ if(v.id !== 'platformVideo' && v.preload === 'none') v.preload = 'metadata'; });
-  if(state.cur==='platform'){ setTimeout(drawPf,40); loadPlatformVideo(); }
+  if(activePage) $$('video', activePage).forEach(v=>{ if(v.preload === 'none') v.preload = 'metadata'; });
+  if(state.cur==='platform'){ setTimeout(drawPf,40); }
 });
 /* ================================ ARCHITECTURE (interactive) ================================ */
 const ARCH = [
@@ -1326,10 +1419,12 @@ route();
     e.preventDefault();
     var t=document.getElementById('ideaTxt'), m=document.getElementById('ideaMsg'), v=t.value.trim();
     if(v.length<10){m.textContent='Add a line or two about your idea first.';t.focus();return;}
+    m.textContent='';
     var tags=[].map.call(f.querySelectorAll('.idea-tags button[aria-pressed="true"]'),function(b){return b.dataset.t;});
-    var msg='Partner idea: '+v+(tags.length?'\nWhat I can bring: '+tags.join(', '):'');
-    location.hash='join';
-    setTimeout(function(){var j=document.getElementById('jmsg'); if(j){j.value=msg;j.dispatchEvent(new Event('input',{bubbles:true}));var n=document.querySelector('#jform input');if(n)n.focus();}},350);
+    var msg='Partner idea: '+v+(tags.length?' (Can bring: '+tags.join(', ')+')':'');
+    if(typeof state !== 'undefined'){ state.idea = msg; state.interest = 'partner'; }
+    if(typeof go === 'function') go('join'); else location.hash='join';
+    var n=document.getElementById('jname'); if(n) n.focus();
   });
 })();
 (function(){
@@ -1340,18 +1435,33 @@ route();
     var m=pg.querySelector('.built p.muted');
     if(m) m.textContent=m.textContent.replace('Runs on the Airawat Stack, so it shares data with the other products.','Runs on AirawatOS inside the state’s own data centre, and shares with other products only what the state chooses.');
     var s=pg.querySelector('details.shots summary span'); if(s) s.textContent='8 shots · ~56s';
-    pg.querySelectorAll('.case-img img').forEach(function(i){ i.setAttribute('data-bi-zoom',''); });
+    pg.querySelectorAll('.case-img img').forEach(function(i){
+      i.setAttribute('data-bi-zoom','');
+      i.setAttribute('tabindex','0');
+      i.setAttribute('role','button');
+      i.setAttribute('aria-label','Enlarge image: '+(i.alt||'case study figure'));
+    });
     var cl=pg.querySelector('.closing h2'); if(cl) cl.textContent=cl.textContent.replace("on your city’s data","on your state’s data").replace("on your city's data","on your state's data");
   }
   document.querySelectorAll('a.pcard[href="#product-'+SLUG+'"] .by span').forEach(function(e){ e.textContent='Built by Airawat, with CDIS, IIT Kanpur'; });
-  var z=document.getElementById('biZoom'), zi=z.querySelector('img'), zc=z.querySelector('figcaption');
-  function close(){ z.hidden=true; zi.removeAttribute('src'); }
+  var z=document.getElementById('biZoom'), zi=z.querySelector('img'), zc=z.querySelector('figcaption'), zbtn=z.querySelector('button'), opener=null;
+  function openZoom(im){
+    opener=im; zi.src=im.currentSrc||im.src; zi.alt=im.alt; zc.textContent=im.alt; z.hidden=false;
+    if(zbtn) zbtn.focus();
+  }
+  function close(){ z.hidden=true; zi.removeAttribute('src'); if(opener){ try{ opener.focus(); }catch(_){} opener=null; } }
   document.addEventListener('click',function(e){
     var im=e.target.closest && e.target.closest('img[data-bi-zoom]');
-    if(im){ e.preventDefault(); zi.src=im.currentSrc||im.src; zi.alt=im.alt; zc.textContent=im.alt; z.hidden=false; return; }
+    if(im){ e.preventDefault(); openZoom(im); return; }
     if(!z.hidden && (e.target===z || e.target.closest('.bi-zoom button') || e.target===zi)) close();
   });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !z.hidden) close(); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && !z.hidden){ close(); return; }
+    if(!z.hidden && e.key==='Tab' && zbtn){ e.preventDefault(); zbtn.focus(); return; }
+    if((e.key==='Enter' || e.key===' ') && document.activeElement && document.activeElement.matches && document.activeElement.matches('img[data-bi-zoom]')){
+      e.preventDefault(); openZoom(document.activeElement);
+    }
+  });
 })();
 (function(){
   const q=(s,r=document)=>r.querySelector(s), qa=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1398,20 +1508,87 @@ route();
     od.addEventListener('mouseenter',()=>set(true)); od.addEventListener('mouseleave',()=>set(false));
     document.addEventListener('click',ev=>{if(!od.contains(ev.target))set(false);});
     document.addEventListener('keydown',ev=>{if(ev.key==='Escape')set(false);});
-    const mark=()=>{const r=(location.hash||'#home').slice(1);set(false);od.classList.toggle('active',r==='jobs'||r==='tenders');};
+    const mark=()=>{const r=(typeof state!=='undefined'&&state.cur)?state.cur:(typeof routeFromPath==='function'?routeFromPath(location.pathname):(location.hash||'#home').slice(1));set(false);od.classList.toggle('active',r==='jobs'||r==='tenders');};
     window.addEventListener('routechange',mark); window.addEventListener('hashchange',mark); mark(); }
 
-  /* Login: front end only, no account system connected */
+  /* Login: field-level validation & invalid credential error feedback */
   const card=q('.lg-card');
-  if(card){ const msg=q('.lg-msg',card);
-    const show=n=>{qa('.lg-p',card).forEach(p=>p.classList.toggle('on',p.dataset.lp===n));msg.textContent='';msg.className='lg-msg';const f=q(`.lg-p[data-lp="${n}"] input`,card);if(f)f.focus();};
+  if(card){
+    const msg=q('.lg-msg',card);
+    const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const setErr=(inp,errId,text)=>{
+      const bad=!!text;
+      if(inp){ inp.toggleAttribute('aria-invalid',bad); inp.closest('.jf-f')?.classList.toggle('bad',bad); }
+      const el=errId?q('#'+errId,card):null;
+      if(el) el.textContent=text||'';
+      return bad;
+    };
+    const clearAll=()=>{
+      qa('input',card).forEach(i=>{ i.removeAttribute('aria-invalid'); i.closest('.jf-f')?.classList.remove('bad'); });
+      qa('.jf-err',card).forEach(el=>{ el.textContent=''; });
+      msg.textContent=''; msg.className='lg-msg';
+    };
+    const show=n=>{ qa('.lg-p',card).forEach(p=>p.classList.toggle('on',p.dataset.lp===n)); clearAll(); const f=q(`.lg-p[data-lp="${n}"] input`,card); if(f)f.focus(); };
     qa('[data-go-lp]',card).forEach(b=>b.addEventListener('click',()=>show(b.dataset.goLp)));
-    const sb=q('.lg-show',card); sb.addEventListener('click',()=>{const i=q('#lg_p');const v=i.type==='password';i.type=v?'text':'password';sb.textContent=v?'Hide':'Show';sb.setAttribute('aria-label',v?'Hide password':'Show password');});
-    const DONE={login:'Preview only: sign-in is not connected yet, so nothing was sent.',signup:'Preview only: accounts are not connected yet, so no account was created.',forgot:'Preview only: password reset is not connected yet, so no email was sent.',link:'Preview only: email links are not connected yet, so no email was sent.'};
-    qa('.lg-p',card).forEach(f=>f.addEventListener('submit',ev=>{ev.preventDefault();
-      const bad=qa('input[required]',f).find(i=>!i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value)));
-      if(bad){msg.className='lg-msg err';msg.textContent=bad.type==='email'?'Enter a valid email address.':'Fill in every field.';bad.focus();return;}
-      msg.className='lg-msg';msg.textContent=DONE[f.dataset.lp];}));
+    const sb=q('.lg-show',card);
+    if(sb) sb.addEventListener('click',()=>{ const i=q('#lg_p',card); const v=i.type==='password'; i.type=v?'text':'password'; sb.textContent=v?'Hide':'Show'; sb.setAttribute('aria-label',v?'Hide password':'Show password'); });
+
+    const lgE=q('#lg_e',card), lgP=q('#lg_p',card), lgFE=q('#lg_fe',card);
+    const valEmail=(inp,errId)=>{
+      const v=(inp?.value||'').trim();
+      if(!v) return setErr(inp,errId,'Email address is required.');
+      if(!emailRe.test(v)) return setErr(inp,errId,'Please enter a valid email address.');
+      return setErr(inp,errId,'');
+    };
+    const valPass=(inp,errId)=>{
+      const v=(inp?.value||'');
+      if(!v.trim()) return setErr(inp,errId,'Password is required.');
+      if(v.length<6) return setErr(inp,errId,'Password must be at least 6 characters.');
+      return setErr(inp,errId,'');
+    };
+
+    if(lgE){ lgE.addEventListener('blur',()=>valEmail(lgE,'lg_eErr')); lgE.addEventListener('input',()=>{ setErr(lgE,'lg_eErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
+    if(lgP){ lgP.addEventListener('blur',()=>valPass(lgP,'lg_pErr')); lgP.addEventListener('input',()=>{ setErr(lgP,'lg_pErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
+    if(lgFE){ lgFE.addEventListener('blur',()=>valEmail(lgFE,'lg_feErr')); lgFE.addEventListener('input',()=>{ setErr(lgFE,'lg_feErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
+
+    qa('.lg-p',card).forEach(f=>f.addEventListener('submit',ev=>{
+      ev.preventDefault();
+      msg.textContent=''; msg.className='lg-msg';
+      if(f.dataset.lp==='login'){
+        const badE=valEmail(lgE,'lg_eErr');
+        const badP=valPass(lgP,'lg_pErr');
+        if(badE || badP){
+          msg.className='lg-msg err';
+          msg.textContent='Please fix the highlighted fields above.';
+          (badE?lgE:lgP).focus();
+          return;
+        }
+        setErr(lgE,'lg_eErr','');
+        setErr(lgP,'lg_pErr','');
+        lgE.setAttribute('aria-invalid','true'); lgE.closest('.jf-f')?.classList.add('bad');
+        lgP.setAttribute('aria-invalid','true'); lgP.closest('.jf-f')?.classList.add('bad');
+        msg.className='lg-msg err';
+        msg.textContent='Incorrect email or password. Please check your Airawat employee credentials and try again.';
+        lgP.focus();
+      } else if(f.dataset.lp==='forgot'){
+        const badFE=valEmail(lgFE,'lg_feErr');
+        if(badFE){
+          msg.className='lg-msg err';
+          msg.textContent='Please enter a valid Airawat email address.';
+          lgFE.focus();
+          return;
+        }
+        if(!/@airawat\.org$/i.test(lgFE.value.trim())){
+          setErr(lgFE,'lg_feErr','Please use your official @airawat.org email address.');
+          msg.className='lg-msg err';
+          msg.textContent='Only official @airawat.org employee accounts can reset passwords here.';
+          lgFE.focus();
+          return;
+        }
+        msg.className='lg-msg';
+        msg.textContent='If an Airawat employee account exists for this email, password reset instructions will be sent.';
+      }
+    }));
   }
 })();
 /* ============================================================

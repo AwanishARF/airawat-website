@@ -11,6 +11,7 @@
         <form class="jform" id="jform" novalidate>
           <div id="jfields" class="jf">
             <div class="jint" id="jint" hidden>Interested in: <b id="jintName"></b><button type="button" id="jintClear">clear</button></div>
+            <div class="jint" id="jideaBox" hidden>Partner idea: <b id="jideaText"></b><button type="button" id="jideaClear">clear</button></div>
             <div class="jf-grid">
               <div class="jf-f jf-wide">
                 <label for="jname">Full name</label>
@@ -24,15 +25,21 @@
               </div>
             </div>
             <div class="jerr" id="jerr" role="alert"></div>
-            <button type="submit" class="btn btn-primary jf-submit">Send <svg><use href="#i-arrow"/></svg></button>
+            <button type="submit" class="btn btn-primary jf-submit" id="jSubmitBtn">Send <svg><use href="#i-arrow"/></svg></button>
             <p class="jf-note">We reply within five working days. Your details are used only to respond to this request.</p>
             <input type="hidden" id="f_interest" name="interest">
+            <input type="hidden" id="f_idea" name="idea">
             <input type="hidden" id="f_source" name="source_page">
             <input type="hidden" id="f_ts" name="timestamp"><span id="dn_i" hidden></span><span id="dn_s" hidden></span>
           </div>
-          <div class="jok" id="jok" hidden>
+          <div class="jok" id="jok" hidden aria-live="polite">
             <span class="tick"><svg><use href="#i-check"/></svg></span>
             <h2 class="h-md">You're in. We'll write to you soon.</h2>
+            <p class="jf-note" id="jokSub"></p>
+            <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap">
+              <a class="btn btn-primary" id="jokMailto" href="mailto:office@airawat.org" hidden>Open email to send <svg><use href="#i-arrow"/></svg></a>
+              <button type="button" class="btn btn-outline" id="jokReset">Send another inquiry</button>
+            </div>
           </div>
         </form>
       </div>

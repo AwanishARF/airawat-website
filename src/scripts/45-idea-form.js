@@ -5,9 +5,11 @@
     e.preventDefault();
     var t=document.getElementById('ideaTxt'), m=document.getElementById('ideaMsg'), v=t.value.trim();
     if(v.length<10){m.textContent='Add a line or two about your idea first.';t.focus();return;}
+    m.textContent='';
     var tags=[].map.call(f.querySelectorAll('.idea-tags button[aria-pressed="true"]'),function(b){return b.dataset.t;});
-    var msg='Partner idea: '+v+(tags.length?'\nWhat I can bring: '+tags.join(', '):'');
-    location.hash='join';
-    setTimeout(function(){var j=document.getElementById('jmsg'); if(j){j.value=msg;j.dispatchEvent(new Event('input',{bubbles:true}));var n=document.querySelector('#jform input');if(n)n.focus();}},350);
+    var msg='Partner idea: '+v+(tags.length?' (Can bring: '+tags.join(', ')+')':'');
+    if(typeof state !== 'undefined'){ state.idea = msg; state.interest = 'partner'; }
+    if(typeof go === 'function') go('join'); else location.hash='join';
+    var n=document.getElementById('jname'); if(n) n.focus();
   });
 })();

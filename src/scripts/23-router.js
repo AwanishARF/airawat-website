@@ -1,5 +1,5 @@
 /* ================================ ROUTER ================================ */
-const state = {interest:'', from:'home'};
+const state = {interest:'', idea:'', from:'home'};
 const PATHS = {
   home:'/', 'how-we-work':'/how-we-work', platform:'/platform', solutions:'/solutions',
   products:'/products', marketplace:'/marketplace', 'case-studies':'/case-studies',
@@ -90,6 +90,9 @@ function route(r){
 window.addEventListener('routechange',()=>{const v=$('#platformVideo');if(v&&!v.paused&&state.cur!=='platform')v.pause();});
 function fillJoin(){
   $('#f_interest').value = state.interest; $('#f_source').value = pathOf(state.from);
+  const fIdea = $('#f_idea'); if(fIdea) fIdea.value = state.idea || '';
+  const ideaBox = $('#jideaBox'), ideaTx = $('#jideaText');
+  if(ideaBox && ideaTx){ ideaBox.hidden = !state.idea; ideaTx.textContent = state.idea || ''; }
   $('#dn_i').textContent = state.interest||'(none)'; $('#dn_s').textContent = pathOf(state.from);
   $('#jint').hidden = !state.interest; $('#jintName').textContent = interestLabel(state.interest);
 }
@@ -98,7 +101,6 @@ document.addEventListener('click',e=>{
   const r = a.getAttribute('href').slice(1);
   if(!r || !$(`.page[data-route="${r}"]`)) return;          // not a page link: leave it alone
   e.preventDefault();
-  if(a.dataset.cta){ console.log('[analytics] cta_click', {label:a.dataset.cta, from:pathOf(state.cur||'home'), interest:a.dataset.interest||''}); }
   if(r==='join') state.interest = a.dataset.interest || '';
   go(r);
 });
