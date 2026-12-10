@@ -28,7 +28,7 @@ const FIELD = [
   {place:'Punjab', line:'Cleaner property records for ULBs, built from satellite, water and electricity data.', to:'property-tax', photo:'Mohali field survey', video:'Property Intelligence', local:'assets/videos/products/property-tax.mp4'},
 ];
 const PT_POSTER = "assets/images/products/thumbs/property-tax.jpg";
-const VID = (src,poster,cls='') => `<div class="vbox ${cls}"><video poster="${poster}" controls playsinline preload="metadata"><source src="${src}" type="video/mp4"></video></div>`;
+const VID = (src,poster,cls='') => `<div class="vbox ${cls}"><video poster="${poster}" controls playsinline preload="none"><source src="${src}" type="video/mp4"></video></div>`;
 const PIMG = {"bi_overview": "assets/images/products/screens/bi-overview.webp", "bi_districts": "assets/images/products/screens/bi-districts.webp", "bi_subdistricts": "assets/images/products/screens/bi-subdistricts.webp", "bi_bands": "assets/images/products/screens/bi-bands.webp", "bi_household": "assets/images/products/screens/bi-household.webp", "bi_household2": "assets/images/products/screens/bi-household2.webp", "bi_case": "assets/images/home/case-cards/beneficiary-intelligence.webp", "en_health": "assets/images/products/screens/en-health.jpg", "en_forecast": "assets/images/products/screens/en-forecast.jpg", "fl_dash": "assets/images/products/screens/fl-dash.jpg", "fl_map": "assets/images/products/screens/fl-map.jpg", "fl_vr": "assets/images/products/screens/fl-vr.webp", "in_twin": "assets/images/products/screens/in-twin.jpg", "in_platform": "assets/images/products/screens/in-platform.jpg", "in_rail": "assets/images/products/screens/in-rail.webp", "in_site": "assets/images/products/screens/in-site.jpg", "in_truss": "assets/images/products/screens/in-truss.jpg", "wa_mrf": "assets/images/products/screens/wa-mrf.webp", "wa_detect": "assets/images/products/screens/wa-detect.webp", "wa_dash": "assets/images/products/screens/wa-dash.jpg", "aq_map": "assets/images/products/screens/aq-map.jpg", "vm_cctv": "assets/images/products/screens/vm-cctv.webp", "gr_dash": "assets/images/products/screens/gr-dash.jpg", "pt_dash": "assets/images/products/screens/pt-dash.webp", "ex_dash": "assets/images/products/screens/ex-dash.jpg"};
 const PRODUCTS = [
  {slug:'grievance-redressal', demo:'assets/videos/products/grievance-redressal.mp4', name:'Grievance Intelligence', card:'Every complaint routed, tracked and closed, with proof.', promise:'Every complaint routed, tracked and closed, with proof.', status:'Live', cat:'Governance',
@@ -464,7 +464,18 @@ function route(r){
   let page = $(`.page[data-route="${r}"]`);
   if(!page){ r='home'; page=$('.page[data-route="home"]'); }
   $$('.page').forEach(p=>p.classList.toggle('is-active', p===page));
-  document.title = (r==='home'?'Airawat':'Airawat · '+page.dataset.title);
+  const fullTitle = (r==='home' ? 'Airawat Research Foundation · National AI CoE for Sustainable Cities' : page.dataset.title + ' · Airawat Research Foundation');
+  document.title = fullTitle;
+  const ogT = $('meta[property="og:title"]'); if(ogT) ogT.content = fullTitle;
+  const twT = $('meta[name="twitter:title"]'); if(twT) twT.content = fullTitle;
+  const leadEl = $('.lead', page);
+  const pageDesc = r==='home'
+    ? "Airawat Research Foundation is India's National AI Centre of Excellence for Sustainable Cities, led by IIT Kanpur. Turning urban AI research into live city products."
+    : (leadEl ? leadEl.textContent.trim().replace(/\s+/g,' ').slice(0,160) : '');
+  if(pageDesc){
+    const md = $('meta[name="description"]'); if(md) md.content = pageDesc;
+    const ogD = $('meta[property="og:description"]'); if(ogD) ogD.content = pageDesc;
+  }
   // active nav
   $$('.nav>a[data-route-link]').forEach(a=>a.classList.toggle('active', a.dataset.routeLink===r));
   $('#techDD').classList.toggle('active', r==='platform'||r==='products'||r.startsWith('product-'));
@@ -1127,6 +1138,8 @@ function loadPlatformVideo(){
 }
 window.addEventListener('routechange',()=>{
   $$('video').forEach(v=>{ if(!v.paused && !v.closest('.page.is-active')) v.pause(); });
+  const activePage = $('.page.is-active');
+  if(activePage) $$('video', activePage).forEach(v=>{ if(v.id !== 'platformVideo' && v.preload === 'none') v.preload = 'metadata'; });
   if(state.cur==='platform'){ setTimeout(drawPf,40); loadPlatformVideo(); }
 });
 /* ================================ ARCHITECTURE (interactive) ================================ */

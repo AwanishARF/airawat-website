@@ -19,7 +19,18 @@ function route(r){
   let page = $(`.page[data-route="${r}"]`);
   if(!page){ r='home'; page=$('.page[data-route="home"]'); }
   $$('.page').forEach(p=>p.classList.toggle('is-active', p===page));
-  document.title = (r==='home'?'Airawat':'Airawat · '+page.dataset.title);
+  const fullTitle = (r==='home' ? 'Airawat Research Foundation · National AI CoE for Sustainable Cities' : page.dataset.title + ' · Airawat Research Foundation');
+  document.title = fullTitle;
+  const ogT = $('meta[property="og:title"]'); if(ogT) ogT.content = fullTitle;
+  const twT = $('meta[name="twitter:title"]'); if(twT) twT.content = fullTitle;
+  const leadEl = $('.lead', page);
+  const pageDesc = r==='home'
+    ? "Airawat Research Foundation is India's National AI Centre of Excellence for Sustainable Cities, led by IIT Kanpur. Turning urban AI research into live city products."
+    : (leadEl ? leadEl.textContent.trim().replace(/\s+/g,' ').slice(0,160) : '');
+  if(pageDesc){
+    const md = $('meta[name="description"]'); if(md) md.content = pageDesc;
+    const ogD = $('meta[property="og:description"]'); if(ogD) ogD.content = pageDesc;
+  }
   // active nav
   $$('.nav>a[data-route-link]').forEach(a=>a.classList.toggle('active', a.dataset.routeLink===r));
   $('#techDD').classList.toggle('active', r==='platform'||r==='products'||r.startsWith('product-'));
