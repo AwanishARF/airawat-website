@@ -101,6 +101,58 @@ function copyDir(from, to) {
   }
 }
 
+function escAttr(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function routePath(r) {
+  if (r === 'home') return '/';
+  if (r === 'case-studies') return '/case-studies';
+  if (r.startsWith('product-')) return '/products/' + r.slice(8);
+  if (r.startsWith('case-')) return '/case-studies/' + r.slice(5);
+  if (r.startsWith('blog-')) return '/blogs/' + r.slice(5);
+  return '/' + r;
+}
+
+function buildPagesForRoute(enhancedPages, activeRoute, productMeta) {
+  const joined = enhancedPages.map(pg => {
+    const rm = pg.match(/<section\b[^>]*\bdata-route="([^"]+)"[^>]*>/i);
+    const rName = rm ? rm[1] : '';
+    const isAct = rName === activeRoute;
+    let out = pg.replace(/<section\b([^>]*\bdata-route="[^"]+"[^>]*)>/i, (m, attrs) => {
+      let a = attrs.replace(/\s+is-active\b/g, '');
+      if (isAct) a = a.replace(/class="([^"]*)"/i, 'class="$1 is-active"');
+      return `<section${a}>`;
+    });
+    if (!isAct) {
+      out = out.replace(/<h1(\b[^>]*)>/gi, '<h2 data-spa-h1="1"$1>').replace(/<\/h1>/gi, '</h2>');
+    }
+    if (productMeta && out.includes('<div id="productPages"></div>')) {
+      const pre = `<div id="productPages"><section class="page is-active" data-route="product-${escAttr(productMeta.slug)}" data-prerender="1"><div class="phead prod-head"><div class="wrap"><h1>${escAttr(productMeta.name)}</h1><p class="lead">${escAttr(productMeta.promise)}</p></div></div></section></div>`;
+      out = out.replace('<div id="productPages"></div>', () => pre);
+    }
+    return out;
+  }).join('\n');
+  return joined;
+}
+
+function applyRouteMeta(html, info) {
+  const fullTitle = info.route === 'home'
+    ? 'Airawat Research Foundation · National AI CoE for Sustainable Cities'
+    : `${info.title} · Airawat Research Foundation`;
+  const desc = info.desc || "Airawat Research Foundation is India's National AI Centre of Excellence for Sustainable Cities, led by IIT Kanpur. Turning urban AI research into live city products.";
+  const url = 'https://airawat.org' + info.path;
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escAttr(fullTitle)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${escAttr(desc)}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/i, `<link rel="canonical" href="${escAttr(url)}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/i, `<meta property="og:url" content="${escAttr(url)}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/i, `<meta property="og:title" content="${escAttr(fullTitle)}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/i, `<meta property="og:description" content="${escAttr(desc)}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/i, `<meta name="twitter:title" content="${escAttr(fullTitle)}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/i, `<meta name="twitter:description" content="${escAttr(desc)}">`);
+}
+
 function build() {
   const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'build.json'), 'utf8'));
   const dist = path.join(ROOT, 'dist');
@@ -115,20 +167,71 @@ function build() {
   fs.writeFileSync(path.join(dist, 'js', 'app.js'), js);
 
   const ver = Date.now().toString(36);
-  let html = read(cfg.template)
+  let baseHtml = read(cfg.template)
     .replace('href="css/styles.css"', `href="css/styles.css?v=${ver}"`)
     .replace('src="js/app.js"', `src="js/app.js?v=${ver}"`);
   for (const p of cfg.partials) {
     const partialHtml = enhanceImgs(read(`src/partials/${p}.html`), p === 'footer');
-    html = html.replace(`<!-- @partial ${p} -->`, () => partialHtml);
+    baseHtml = baseHtml.replace(`<!-- @partial ${p} -->`, () => partialHtml);
   }
-  html = html.replace('<!-- @pages -->', () => enhanceImgs(cfg.pages.map(read).join('\n'), true));
-  fs.writeFileSync(path.join(dist, 'index.html'), html);
+  const pageContents = cfg.pages.map(read);
+  const enhancedPages = pageContents.map(p => enhanceImgs(p, true));
+
+  // Collect all static page routes + 12 product routes for clean-URL pre-rendering & sitemap
+  const routes = [];
+  for (const raw of pageContents) {
+    const rm = raw.match(/<section\b[^>]*\bdata-route="([^"]+)"[^>]*>/i);
+    if (!rm) continue;
+    const r = rm[1];
+    const tm = rm[0].match(/\bdata-title="([^"]+)"/i);
+    const lm = raw.match(/<p\b[^>]*class="[^"]*\blead\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
+    const desc = lm ? lm[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+    routes.push({ route: r, path: routePath(r), title: tm ? tm[1] : r, desc, product: null });
+  }
+  try {
+    const prodSrc = read('src/scripts/08-data-products.js');
+    const products = new Function(prodSrc + '; return PRODUCTS;')();
+    for (const p of products) {
+      routes.push({
+        route: 'product-' + p.slug,
+        path: '/products/' + p.slug,
+        title: p.name,
+        desc: `${p.promise} ${p.card}`.replace(/\s+/g, ' ').trim().slice(0, 160),
+        product: p
+      });
+    }
+  } catch (e) {
+    console.warn('Could not parse products for pre-rendering:', e.message);
+  }
+
+  for (const info of routes) {
+    let pageHtml = baseHtml.replace('<!-- @pages -->', () => buildPagesForRoute(enhancedPages, info.route, info.product));
+    pageHtml = applyRouteMeta(pageHtml, info);
+    if (info.path === '/') {
+      fs.writeFileSync(path.join(dist, 'index.html'), pageHtml);
+    } else {
+      const targetDir = path.join(dist, info.path.replace(/^\/+/, ''));
+      fs.mkdirSync(targetDir, { recursive: true });
+      fs.writeFileSync(path.join(targetDir, 'index.html'), pageHtml);
+    }
+  }
 
   copyDir(path.join(ROOT, 'src', 'assets'), path.join(dist, 'assets'));
   const seoDir = path.join(ROOT, 'src', 'seo');
   if (fs.existsSync(seoDir)) copyDir(seoDir, dist);
-  console.log(`Built dist/ : ${cfg.pages.length} page partials, ${cfg.styles.length} stylesheets, ${cfg.scripts.length} scripts`);
+
+  // Auto-generate full sitemap.xml covering all clean pre-rendered URLs (excluding /login)
+  const today = new Date().toISOString().slice(0, 10);
+  const smUrls = routes.filter(r => r.route !== 'login').map(r => {
+    const prio = r.path === '/' ? '1.0' : (r.path.split('/').length === 2 ? '0.9' : '0.8');
+    return `  <url>\n    <loc>https://airawat.org${r.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${prio}</priority>\n  </url>`;
+  });
+  smUrls.push(`  <url>\n    <loc>https://airawat.org/llms.txt</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${smUrls.join('\n')}\n</urlset>\n`;
+  fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemapXml);
+  if (fs.existsSync(seoDir)) fs.writeFileSync(path.join(seoDir, 'sitemap.xml'), sitemapXml);
+
+  console.log(`Built dist/ : ${cfg.pages.length} page partials, ${routes.length} pre-rendered URLs, ${cfg.styles.length} stylesheets, ${cfg.scripts.length} scripts`);
 }
 
 build();
@@ -143,7 +246,10 @@ if (process.argv.includes('--serve')) {
     let p = decodeURIComponent(req.url.split('?')[0]);
     if (p === '/favicon.ico') p = '/assets/images/brand/airawat-logo.png';
     if (p.endsWith('/')) p += 'index.html';
-    const f = path.join(ROOT, 'dist', path.normalize(p).replace(/^([.][.][\/\\])+/, ''));
+    let f = path.join(ROOT, 'dist', path.normalize(p).replace(/^([.][.][\/\\])+/, ''));
+    if (f.startsWith(path.join(ROOT, 'dist')) && fs.existsSync(f) && fs.statSync(f).isDirectory()) {
+      f = path.join(f, 'index.html');
+    }
     if (!f.startsWith(path.join(ROOT, 'dist')) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('Not found'); }
     const ext = path.extname(f).toLowerCase();
     const isAsset = p.startsWith('/assets/');
