@@ -11,6 +11,9 @@
 .f-subh{margin-top:26px}
 .f-phones{margin-top:12px}
 .f-addr{margin-top:12px;font-style:normal;color:#D7E2EE;line-height:1.55;font-size:.92rem}
+.f-social{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px}
+.f-social a{display:inline-block;padding:2px 0;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#D7E2EE;border-bottom:1px solid rgba(255,255,255,.28)}
+.f-social a:hover{color:#fff;border-color:#fff}
 .f-col a,.f-col span{display:block;padding:4px 0;color:#E3DED3}
 .f-col a:hover{color:var(--teal-hi)}
 .f-logos{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
