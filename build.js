@@ -16,6 +16,37 @@ const zlib = require('zlib');
 const ROOT = __dirname;
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
+// Load local .env if present (never overwrites existing process.env)
+try {
+  const envFile = path.join(ROOT, '.env');
+  if (fs.existsSync(envFile)) {
+    fs.readFileSync(envFile, 'utf8').split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (m && process.env[m[1]] === undefined) {
+        process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+      }
+    });
+  }
+} catch (_) {}
+
+// Non-secret public configuration injected at build time (server secrets stay strictly in /api/*)
+const PUBLIC_ENV = {
+  SITE_URL: (process.env.SITE_URL || 'https://airawat.org').replace(/\/+$/, ''),
+  FILES_BASE_URL: (process.env.FILES_BASE_URL || 'https://airawat.org/files').replace(/\/+$/, ''),
+  RECAPTCHA_SITE_KEY: process.env.RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI',
+  PLATFORM_VIDEO_URL: process.env.PLATFORM_VIDEO_URL || '',
+  PROPERTY_TAX_VIDEO_URL: process.env.PROPERTY_TAX_VIDEO_URL || ''
+};
+
+function replacePublicEnv(str) {
+  return String(str)
+    .replace(/__SITE_URL__/g, PUBLIC_ENV.SITE_URL)
+    .replace(/__FILES_BASE_URL__/g, PUBLIC_ENV.FILES_BASE_URL)
+    .replace(/__RECAPTCHA_SITE_KEY__/g, PUBLIC_ENV.RECAPTCHA_SITE_KEY)
+    .replace(/__PLATFORM_VIDEO_URL__/g, PUBLIC_ENV.PLATFORM_VIDEO_URL)
+    .replace(/__PROPERTY_TAX_VIDEO_URL__/g, PUBLIC_ENV.PROPERTY_TAX_VIDEO_URL);
+}
+
 const dimCache = new Map();
 function getImageDims(relSrc) {
   if (dimCache.has(relSrc)) return dimCache.get(relSrc);
@@ -142,7 +173,7 @@ function applyRouteMeta(html, info) {
     ? 'Airawat Research Foundation · National AI CoE for Sustainable Cities'
     : `${info.title} · Airawat Research Foundation`;
   const desc = info.desc || "Airawat Research Foundation is India's National AI Centre of Excellence for Sustainable Cities, led by IIT Kanpur. Turning urban AI research into live city products.";
-  const url = 'https://airawat.org' + info.path;
+  const url = PUBLIC_ENV.SITE_URL + info.path;
   let out = html
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escAttr(fullTitle)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${escAttr(desc)}">`)
@@ -168,7 +199,7 @@ function build() {
   const minCss = minifyCss(rawCss);
   fs.writeFileSync(path.join(dist, 'css', 'styles.css'), minCss);
 
-  const js = cfg.scripts.map(f => read(f).trim()).join('\n');
+  const js = replacePublicEnv(cfg.scripts.map(f => read(f).trim()).join('\n'));
   fs.writeFileSync(path.join(dist, 'js', 'app.js'), js);
 
   const ver = Date.now().toString(36);
@@ -211,7 +242,7 @@ function build() {
 
   for (const info of routes) {
     let pageHtml = baseHtml.replace('<!-- @pages -->', () => buildPagesForRoute(enhancedPages, info.route, info.product));
-    pageHtml = applyRouteMeta(pageHtml, info);
+    pageHtml = replacePublicEnv(applyRouteMeta(pageHtml, info));
     if (info.path === '/') {
       fs.writeFileSync(path.join(dist, 'index.html'), pageHtml);
     } else {
@@ -276,13 +307,20 @@ if (process.argv.includes('--serve')) {
   const port = +(process.env.PORT || 8080);
   http.createServer((req, res) => {
     let p = decodeURIComponent(req.url.split('?')[0]);
-    if (p === '/api/contact') {
+    const apiRoutes = {
+      '/api/contact': './api/contact.js',
+      '/api/jobs': './api/jobs.js',
+      '/api/tenders': './api/tenders.js',
+      '/api/job-apply': './api/job-apply.js',
+      '/api/auth/login': './api/auth/login.js'
+    };
+    if (apiRoutes[p]) {
       try {
-        delete require.cache[require.resolve('./api/contact.js')];
-        return require('./api/contact.js')(req, res);
-      } catch (_) {
+        delete require.cache[require.resolve(apiRoutes[p])];
+        return require(apiRoutes[p])(req, res);
+      } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'Contact handler unavailable' }));
+        return res.end(JSON.stringify({ ok: false, error: 'Local API handler unavailable' }));
       }
     }
     if (p === '/favicon.ico') p = '/assets/images/brand/airawat-logo.png';
@@ -312,7 +350,7 @@ if (process.argv.includes('--serve')) {
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Frame-Options': 'SAMEORIGIN',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://www.google.com/recaptcha/; frame-src 'self' https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://i.ytimg.com; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://www.google.com/recaptcha/; frame-src 'self' https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
     };
     const range = req.headers.range;
     if (range && ext === '.mp4') {

@@ -124,6 +124,7 @@
     "src/scripts/17-data-board.js",
     "src/scripts/18-data-person-card.js",
     "src/scripts/19-helpers.js",
+    "src/scripts/19b-api-service.js",
     "src/scripts/20-render.js",
     "src/scripts/21-news.js",
     "src/scripts/22-milestones-strip.js",
