@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" href="assets/images/brand/airawat-logo.png">
 <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=mxmti9te">
+<link rel="stylesheet" href="css/styles.css?v=mxpvhe69">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1748,7 +1748,189 @@
   <div class="sec-tight"><div class="wrap">
     <div class="op-bar"><span class="eyebrow">Open roles</span><span class="op-n" id="jobsN"></span></div>
     <div class="jobs" id="jobsList"></div>
-    <div class="op-empty"><b>Don&#x27;t see your role?</b><p>Tell us what you would like to work on, and we will write when something fits.</p><a href="#join" class="btn btn-outline" data-cta="Careers interest" data-interest="careers">Join the Airawat Network <svg><use href="#i-arrow"/></svg></a></div>
+  </div></div>
+</section>
+
+<!-- Route: #job-apply (/jobs/apply) -->
+<section class="page" data-route="job-apply" data-title="Job Application">
+  <div class="phead"><div class="wrap">
+    <span class="crumb"><a href="#jobs">Opportunities / Jobs</a> / Apply</span>
+    <h2 data-spa-h1="1" class="h-xl" style="max-width:18ch">Job <span style="color:#9A5B6A">Application.</span></h2>
+    <p class="lead">Complete the application form below for your selected role at Airawat Research Foundation.</p>
+  </div></div>
+
+  <div class="sec-tight"><div class="wrap">
+    <div class="ja-layout">
+      <aside class="ja-side">
+        <span class="eyebrow">Selected role</span>
+        <h2 class="ja-role-t" id="jaRoleTitle">Senior Operations Manager</h2>
+        <div class="ja-role-meta">
+          <span id="jaRoleRef">Ref. HR-OPN-2026-0067</span>
+          <span id="jaRoleLoc">Kanpur · Full-time</span>
+        </div>
+        <a class="btn btn-outline ja-jd-btn" id="jaJdLink" href="https://airawat.org/files/Sr.%20Operations%20Manager%20Kanpur.pdf" target="_blank" rel="noopener">Job description (PDF) <svg><use href="#i-arrow"/></svg></a>
+        <div class="ja-notes">
+          <b>Before you submit</b>
+          <ul>
+            <li>Fields marked with <span>*</span> are mandatory.</li>
+            <li>Upload your latest resume in PDF, DOC, or DOCX format (max 5 MB).</li>
+            <li>Complete the Google reCAPTCHA verification before submitting.</li>
+          </ul>
+        </div>
+        <a href="#jobs" class="ja-back">← Back to all open roles</a>
+      </aside>
+
+      <div class="ja-card">
+        <div class="ja-head">
+          <h2>Application Form</h2>
+        </div>
+
+        <form id="jaForm" class="ja-form" novalidate>
+          <div id="jaFields" class="ja-stack">
+            <div class="ja-grid2">
+              <div class="ja-f">
+                <label for="ja_opening">Job Opening</label>
+                <input id="ja_opening" type="text" value="HR-OPN-2026-0067" disabled tabindex="-1" aria-disabled="true">
+                <input id="ja_opening_val" name="job_opening" type="hidden" value="HR-OPN-2026-0067">
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_email">Email Address <i>*</i></label>
+                <input id="ja_email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="ja_emailErr">
+                <span class="ja-err" id="ja_emailErr" role="alert"></span>
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_name">Applicant Name <i>*</i></label>
+                <input id="ja_name" name="applicant_name" type="text" autocomplete="name" required aria-describedby="ja_nameErr">
+                <span class="ja-err" id="ja_nameErr" role="alert"></span>
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_dob">Date of Birth <i>*</i></label>
+                <input id="ja_dob" name="dob" type="date" required aria-describedby="ja_dobErr">
+                <span class="ja-err" id="ja_dobErr" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="ja-f">
+              <label for="ja_addr">Present Residential Address <i>*</i></label>
+              <input id="ja_addr" name="address" type="text" autocomplete="street-address" required aria-describedby="ja_addrErr">
+              <span class="ja-err" id="ja_addrErr" role="alert"></span>
+            </div>
+
+            <div class="ja-grid2">
+              <div class="ja-f">
+                <label for="ja_mobile">Mobile Number <i>*</i></label>
+                <div class="ja-phone">
+                  <div class="ja-dd" data-ja-dd="cc">
+                    <input type="hidden" id="ja_cc" name="country_code" value="+91">
+                    <button type="button" class="ja-dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code">
+                      <span class="ja-dd-val">+91 (IN)</span>
+                      <svg class="ja-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <ul class="ja-dd-menu" role="listbox" hidden>
+                      <li role="option" data-v="+91" aria-selected="true">+91 (IN)</li>
+                      <li role="option" data-v="+1" aria-selected="false">+1 (US/CA)</li>
+                      <li role="option" data-v="+44" aria-selected="false">+44 (UK)</li>
+                      <li role="option" data-v="+65" aria-selected="false">+65 (SG)</li>
+                      <li role="option" data-v="+971" aria-selected="false">+971 (AE)</li>
+                      <li role="option" data-v="+61" aria-selected="false">+61 (AU)</li>
+                      <li role="option" data-v="+49" aria-selected="false">+49 (DE)</li>
+                    </ul>
+                  </div>
+                  <input id="ja_mobile" name="mobile" type="tel" autocomplete="tel-national" placeholder="9876543210" required aria-describedby="ja_mobileErr">
+                </div>
+                <span class="ja-err" id="ja_mobileErr" role="alert"></span>
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_qual">Highest Qualification <i>*</i></label>
+                <input id="ja_qual" name="qualification" type="text" required aria-describedby="ja_qualErr">
+                <span class="ja-err" id="ja_qualErr" role="alert"></span>
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_exp">Total Experience (yy.mm) <i>*</i></label>
+                <input id="ja_exp" name="experience" type="text" placeholder="05.06" required aria-describedby="ja_expErr">
+                <span class="ja-err" id="ja_expErr" role="alert"></span>
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_resume">Resume <i>*</i></label>
+                <div class="ja-file-row">
+                  <input id="ja_resume" name="resume" type="file" accept=".pdf,.doc,.docx" required aria-describedby="ja_resumeErr" class="ja-file-inp">
+                  <button type="button" class="ja-attach-btn" id="jaAttachBtn">Attach</button>
+                  <span class="ja-file-name" id="jaFileName">PDF, DOC, DOCX</span>
+                  <button type="button" class="ja-file-clear" id="jaFileClear" hidden>Remove</button>
+                </div>
+                <span class="ja-err" id="ja_resumeErr" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="ja-grid2 ja-sal-grid">
+              <div class="ja-f">
+                <label id="ja_empLbl" for="ja_empBtn">Employment Status <i>*</i></label>
+                <div class="ja-dd" data-ja-dd="emp">
+                  <input type="hidden" id="ja_emp" name="employment_status" value="" required aria-describedby="ja_empErr">
+                  <button type="button" id="ja_empBtn" class="ja-dd-btn is-placeholder" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ja_empLbl ja_empBtn">
+                    <span class="ja-dd-val">Select status</span>
+                    <svg class="ja-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="ja-dd-menu" role="listbox" hidden>
+                    <li role="option" data-v="Employed" aria-selected="false">Employed</li>
+                    <li role="option" data-v="Serving Notice Period" aria-selected="false">Serving Notice Period</li>
+                    <li role="option" data-v="Unemployed" aria-selected="false">Unemployed</li>
+                    <li role="option" data-v="Freelancer / Consultant" aria-selected="false">Freelancer / Consultant</li>
+                    <li role="option" data-v="Student / Fresher" aria-selected="false">Student / Fresher</li>
+                  </ul>
+                </div>
+                <span class="ja-err" id="ja_empErr" role="alert"></span>
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_notice">Notice Period (mm.dd)</label>
+                <input id="ja_notice" name="notice_period" type="text" placeholder="01.00">
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_cctc">Current CTC (Lakhs)</label>
+                <input id="ja_cctc" name="current_ctc" type="number" step="0.001" min="0" placeholder="0.000">
+              </div>
+
+              <div class="ja-f">
+                <label for="ja_ectc">Expected CTC (Lakhs) <i>*</i></label>
+                <input id="ja_ectc" name="expected_ctc" type="number" step="0.001" min="0" placeholder="0.000" required aria-describedby="ja_ectcErr">
+                <span class="ja-err" id="ja_ectcErr" role="alert"></span>
+              </div>
+            </div>
+
+            <!-- Google reCAPTCHA v2 shown before submitting application -->
+            <div class="ja-f ja-captcha-wrap">
+              <div id="jaCaptchaBox" class="g-recaptcha" data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"></div>
+              <span class="ja-err" id="ja_captchaErr" role="alert"></span>
+            </div>
+
+            <div class="ja-form-err" id="jaFormErr" role="alert"></div>
+
+            <div class="ja-actions">
+              <button type="button" class="btn btn-outline" id="jaDiscardBtn">Discard</button>
+              <button type="submit" class="btn btn-primary" id="jaSubmitBtn">Submit Application <svg><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+
+          <div class="ja-ok" id="jaOk" hidden aria-live="polite">
+            <span class="tick"><svg><use href="#i-check"/></svg></span>
+            <h3 class="h-md" id="jaOkTitle">Application received.</h3>
+            <p id="jaOkSub"></p>
+            <div class="ja-actions" style="justify-content:flex-start;margin-top:16px">
+              <a href="#jobs" class="btn btn-outline">Back to Jobs</a>
+              <button type="button" class="btn btn-primary" id="jaNewBtn">Submit another application</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
   </div></div>
 </section>
 
@@ -1760,7 +1942,7 @@
     <p class="lead">Procurement notices from Airawat Research Foundation, with bid dates and the full documents. Check each notice for corrigenda before you bid.</p>
   </div></div>
   <div class="sec-tight"><div class="wrap">
-    <div class="op-bar"><div class="op-filter" role="group" aria-label="Filter tenders"><button type="button" class="on" data-tf="all">All</button><button type="button" data-tf="open">Open</button><button type="button" data-tf="closed">Closed</button></div><span class="op-n" id="tendersN"></span></div>
+    <div class="op-bar"><span class="eyebrow">Open tenders</span><span class="op-n" id="tendersN"></span></div>
     <div class="tn-wrap"><table class="tn"><thead><tr><th>Reference</th><th>Tender</th><th>Bid opens</th><th>Bid closes</th><th>Status</th><th>Documents</th></tr></thead><tbody id="tendersBody"></tbody></table></div>
     <p class="cs-note" style="margin-top:18px">All bids are submitted offline unless the notice says otherwise. Times are in IST.</p>
   </div></div>
@@ -1911,6 +2093,6 @@
 <!-- ============================ IMAGE ZOOM DIALOG ============================ -->
 <div class="bi-zoom" id="biZoom" hidden role="dialog" aria-modal="true" aria-label="Image, full size"><button type="button" aria-label="Close">&times;</button><figure><img alt="" decoding="async"><figcaption></figcaption></figure></div>
 
-<script src="js/app.js?v=mxmti9te" defer></script>
+<script src="js/app.js?v=mxpvhe69" defer></script>
 </body>
 </html>

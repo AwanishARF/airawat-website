@@ -108,6 +108,7 @@ function escAttr(s) {
 function routePath(r) {
   if (r === 'home') return '/';
   if (r === 'case-studies') return '/case-studies';
+  if (r === 'job-apply') return '/jobs/apply';
   if (r.startsWith('product-')) return '/products/' + r.slice(8);
   if (r.startsWith('case-')) return '/case-studies/' + r.slice(5);
   if (r.startsWith('blog-')) return '/blogs/' + r.slice(5);
@@ -233,7 +234,6 @@ function build() {
   smUrls.push(`  <url>\n    <loc>https://airawat.org/llms.txt</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${smUrls.join('\n')}\n</urlset>\n`;
   fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemapXml);
-  if (fs.existsSync(seoDir)) fs.writeFileSync(path.join(seoDir, 'sitemap.xml'), sitemapXml);
 
   // Branded 404 page for unknown URLs (UX-008)
   const notFoundHtml = `<!doctype html>
@@ -312,7 +312,7 @@ if (process.argv.includes('--serve')) {
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'X-Frame-Options': 'SAMEORIGIN',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; font-src 'self'; media-src 'self' blob:; connect-src 'self' https://www.google.com/recaptcha/; frame-src 'self' https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
     };
     const range = req.headers.range;
     if (range && ext === '.mp4') {
@@ -336,6 +336,17 @@ if (process.argv.includes('--serve')) {
   }).listen(port, () => console.log(`Serving dist/ at http://localhost:${port}`));
 }
 if (process.argv.includes('--watch') || process.argv.includes('--serve')) {
-  let t; console.log('Watching src/ ...');
-  fs.watch(path.join(ROOT, 'src'), { recursive: true }, () => { clearTimeout(t); t = setTimeout(() => { try { build(); } catch (e) { console.error(e.message); } }, 150); });
+  let t, lastBuild = Date.now();
+  console.log('Watching src/ ...');
+  fs.watch(path.join(ROOT, 'src'), { recursive: true }, (_ev, fname) => {
+    if (!fname) return;
+    try {
+      const st = fs.statSync(path.join(ROOT, 'src', fname));
+      if (st.mtimeMs <= lastBuild) return;
+    } catch (_) {}
+    clearTimeout(t);
+    t = setTimeout(() => {
+      try { build(); lastBuild = Date.now(); } catch (e) { console.error(e.message); }
+    }, 250);
+  });
 }
