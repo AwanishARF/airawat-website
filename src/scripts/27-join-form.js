@@ -86,13 +86,16 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     const mailtoHref = buildMailto(data);
 
     try {
-      const resp = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      if(resp.ok){
-        const res = await resp.json().catch(() => ({}));
+      const apiRes = window.AirawatAPI
+        ? await window.AirawatAPI.submitContact(data)
+        : await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          }).then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
+
+      if(apiRes.status >= 200 && apiRes.status < 300){
+        const res = apiRes.data || {};
         $('#jfields').hidden = true;
         $('#jok').hidden = false;
         if(res && res.delivered){
@@ -105,7 +108,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
           if(jokMailto){ jokMailto.href = mailtoHref; jokMailto.hidden = false; }
           window.location.href = mailtoHref;
         }
-      } else if(resp.status === 404 || resp.status === 405){
+      } else if(apiRes.status === 404 || apiRes.status === 405){
         $('#jfields').hidden = true;
         $('#jok').hidden = false;
         $('#jok h2').textContent = firstName ? `Almost done, ${firstName} — send via your email app.` : 'Almost done — send via your email app.';
@@ -113,7 +116,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
         if(jokMailto){ jokMailto.href = mailtoHref; jokMailto.hidden = false; }
         window.location.href = mailtoHref;
       } else {
-        formErr.textContent = 'Could not send your message right now. Please try again or email office@airawat.org directly.';
+        formErr.textContent = apiRes.error || 'Could not send your message right now. Please try again or email office@airawat.org directly.';
       }
     } catch(_){
       formErr.textContent = 'Network issue — your details are still here. Please retry or email office@airawat.org directly.';

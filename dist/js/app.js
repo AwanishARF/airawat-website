@@ -193,6 +193,91 @@ function ph({kind='image', desc, spec='', cls='', dark=false}){
   return `<div class="ph ${kind==='video'?'video':''} ${dark?'dark-ph':''} ${cls}" data-ph="${kind}" data-desc="${esc(desc)}" data-spec="${esc(spec)}">
     <div class="ph-ic"><svg><use href="#${icon}"/></svg></div><div class="ph-kind">${label}</div><div class="ph-desc">${esc(desc)}</div>${spec?`<div class="ph-spec">${esc(spec)}</div>`:''}</div>`;
 }
+/* ================================ API SERVICE LAYER ================================
+   Centralized client for all Airawat serverless proxy endpoints (/api/*).
+   - Same-origin requests only (avoids browser CORS blocks against ERPNext).
+   - Never contains secrets or API keys; server env vars stay on the server.
+   - Normalized { ok, status, data, error } return shape with request timeout.
+   =================================================================================== */
+(function(){
+  const DEFAULT_TIMEOUT_MS = 12000;
+
+  const config = Object.freeze({
+    siteUrl: 'https://airawat.org',
+    filesBaseUrl: 'https://airawat.org/files',
+    platformVideoUrl: '',
+    propertyTaxVideoUrl: ''
+  });
+
+  async function request(path, opts = {}){
+    const { method = 'GET', body, timeoutMs = DEFAULT_TIMEOUT_MS } = opts;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+    try {
+      const headers = { Accept: 'application/json' };
+      const init = { method, headers };
+      if(controller) init.signal = controller.signal;
+      if(body !== undefined){
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(body);
+      }
+      const resp = await fetch(path, init);
+      const data = await resp.json().catch(() => null);
+      return {
+        ok: resp.ok && (!data || data.ok !== false),
+        status: resp.status,
+        data: data || {},
+        error: (data && data.error) || (!resp.ok ? `Request failed (${resp.status})` : '')
+      };
+    } catch(err){
+      return {
+        ok: false,
+        status: 0,
+        data: {},
+        error: err && err.name === 'AbortError'
+          ? 'The request timed out. Please try again.'
+          : 'Network error. Please check your connection and try again.'
+      };
+    } finally {
+      if(timer) clearTimeout(timer);
+    }
+  }
+
+  function toYouTubeEmbed(url){
+    if(!url || !/^https?:\/\//i.test(url)) return '';
+    try {
+      const u = new URL(url);
+      let id = '';
+      if(u.hostname.includes('youtu.be')) id = u.pathname.replace(/^\/+/, '').split('/')[0];
+      else if(u.pathname.startsWith('/embed/')) id = u.pathname.split('/embed/')[1].split('/')[0];
+      else id = u.searchParams.get('v') || '';
+      if(!id) return '';
+      return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1`;
+    } catch(_){ return ''; }
+  }
+
+  // Optional YouTube embed activation for Platform walkthrough when PLATFORM_VIDEO_URL is configured
+  function initPlatformYouTube(){
+    const embed = toYouTubeEmbed(config.platformVideoUrl);
+    if(!embed) return;
+    const frame = document.querySelector('#platform .pvid-frame, [data-route="platform"] .pvid-frame');
+    if(!frame || frame.querySelector('iframe')) return;
+    frame.innerHTML = `<iframe src="${embed}" title="AirawatOS Platform Walkthrough" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe>`;
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initPlatformYouTube);
+  else initPlatformYouTube();
+
+  window.AirawatAPI = Object.freeze({
+    config,
+    request,
+    getJobs: () => request('/api/jobs'),
+    getTenders: () => request('/api/tenders'),
+    submitContact: payload => request('/api/contact', { method: 'POST', body: payload }),
+    submitJobApplication: payload => request('/api/job-apply', { method: 'POST', body: payload, timeoutMs: 20000 }),
+    loginEmployee: (email, password) => request('/api/auth/login', { method: 'POST', body: { email, password } })
+  });
+})();
 /* ================================ RENDER ================================ */
 // Field cards (home + how we work)
 $$('[data-field]').forEach(el=>{
@@ -721,13 +806,16 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     const mailtoHref = buildMailto(data);
 
     try {
-      const resp = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      if(resp.ok){
-        const res = await resp.json().catch(() => ({}));
+      const apiRes = window.AirawatAPI
+        ? await window.AirawatAPI.submitContact(data)
+        : await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          }).then(async r => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
+
+      if(apiRes.status >= 200 && apiRes.status < 300){
+        const res = apiRes.data || {};
         $('#jfields').hidden = true;
         $('#jok').hidden = false;
         if(res && res.delivered){
@@ -740,7 +828,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
           if(jokMailto){ jokMailto.href = mailtoHref; jokMailto.hidden = false; }
           window.location.href = mailtoHref;
         }
-      } else if(resp.status === 404 || resp.status === 405){
+      } else if(apiRes.status === 404 || apiRes.status === 405){
         $('#jfields').hidden = true;
         $('#jok').hidden = false;
         $('#jok h2').textContent = firstName ? `Almost done, ${firstName} — send via your email app.` : 'Almost done — send via your email app.';
@@ -748,7 +836,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
         if(jokMailto){ jokMailto.href = mailtoHref; jokMailto.hidden = false; }
         window.location.href = mailtoHref;
       } else {
-        formErr.textContent = 'Could not send your message right now. Please try again or email office@airawat.org directly.';
+        formErr.textContent = apiRes.error || 'Could not send your message right now. Please try again or email office@airawat.org directly.';
       }
     } catch(_){
       formErr.textContent = 'Network issue — your details are still here. Please retry or email office@airawat.org directly.';
@@ -1471,40 +1559,118 @@ route();
   const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
   const tm=d=>d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Kolkata'});
   const now=new Date();
+  const FILES_BASE = ((window.AirawatAPI && window.AirawatAPI.config && window.AirawatAPI.config.filesBaseUrl) || 'https://airawat.org/files').replace(/\/+$/, '') + '/';
 
-  /* Jobs: show only open roles */
-  const JOBS=[{title:'Senior Operations Manager',ref:'HR-OPN-2026-0067',place:'Kanpur',type:'Full-time',open:true,
-    jd:'https://airawat.org/files/Sr.%20Operations%20Manager%20Kanpur.pdf'}];
-  const jl=q('#jobsList');
-  if(jl){
-    const openJobs=JOBS.filter(j=>j.open);
-    jl.innerHTML=openJobs.length
-      ? openJobs.map(j=>`<article class="job"><div><span class="st open">Open</span><h3>${e(j.title)}</h3><div class="job-meta"><span><b>${e(j.place)}</b></span><span>${e(j.type)}</span><span>Ref. <b>${e(j.ref)}</b></span></div></div><div class="job-act"><a class="btn btn-outline" href="${j.jd}" target="_blank" rel="noopener">Job description (PDF) ${ar}</a><a class="btn btn-primary" href="#job-apply" data-apply-job="${e(j.ref)}">Apply now ${ar}</a></div></article>`).join('')
+  /* ================================ JOBS (/jobs) ================================ */
+  let liveJobs = [
+    {
+      title: 'Senior Operations Manager',
+      ref: 'HR-OPN-2026-0067',
+      loc: 'Kanpur',
+      type: 'Full-time',
+      status: 'open',
+      jd: FILES_BASE + 'Sr.%20Operations%20Manager%20Kanpur.pdf'
+    }
+  ];
+
+  const jl = q('#jobsList');
+  const jobsCountEl = q('#jobsN');
+
+  function renderJobs(list){
+    if(!jl) return;
+    const openJobs = (list || []).filter(j => String(j.status || 'open').toLowerCase() === 'open');
+    jl.innerHTML = openJobs.length
+      ? openJobs.map(j => {
+          const jdBtn = j.jd
+            ? `<a class="btn btn-outline" href="${e(j.jd)}" target="_blank" rel="noopener">Job description (PDF) ${ar}</a>`
+            : '';
+          return `<article class="job"><div><span class="st open">Open</span><h3>${e(j.title)}</h3><div class="job-meta"><span><b>${e(j.loc || j.place || 'Kanpur')}</b></span><span>${e(j.type || 'Full-time')}</span><span>Ref. <b>${e(j.ref)}</b></span>${j.closes && j.closes !== 'Open' ? `<span>Closes <b>${e(j.closes)}</b></span>` : ''}</div></div><div class="job-act">${jdBtn}<a class="btn btn-primary" href="#job-apply" data-apply-job="${e(j.ref)}">Apply now ${ar}</a></div></article>`;
+        }).join('')
       : `<p style="color:var(--muted);padding:24px 0">No open roles right now.</p>`;
-    q('#jobsN').textContent=openJobs.length+(openJobs.length===1?' open role':' open roles');
+    if(jobsCountEl) jobsCountEl.textContent = openJobs.length + (openJobs.length === 1 ? ' open role' : ' open roles');
   }
 
-  /* Tenders: show only open tenders */
-  const F='https://airawat.org/files/';
-  const TENDERS=[
-    {ref:'ARF/ARF/2025-26/0014',t:'High-end laptop, notebook (Q2)',a:'19-10-2026 12:28:26',b:'29-12-2026 12:28:26',docs:[['Tender document','GeM-Bidding-10056769.pdf']]},
-    {ref:'ARF/ARF/2025-26/0013',t:'Continuous Ambient Air Quality Monitoring System, sensor based (Q3)',a:'10-07-2026 18:00:00',b:'10-09-2026 18:30:00',docs:[['Tender document','GeM-Bidding-9476763.pdf']]},
-    {ref:'ARF/ARF/2025-26/0012',t:'High-end laptop, notebook (Q2)',a:'29-05-2026 11:30:00',b:'29-08-2026 11:30:00',docs:[['Tender document','GeM-Bidding-9332459.pdf']]},
-    {ref:'ARF/ARF/2025-26/0011',t:'Design, supply, installation, commissioning and maintenance of grid-connected ground-mounted solar power plants; design, installation and maintenance of an educational lab or centre; and design, supply, installation, commissioning and maintenance of grid-connected rooftop solar power plants',a:'26-05-2026 19:00:57',b:'26-08-2026 19:00:00',docs:[['Tender document','GeM-Bidding-9286691%20(1).pdf']]},
-    {ref:'ARF/ARF/2025-26/0010',t:'Micro UAV as per MHA QR; drone or UAV with customised payload; surveillance drone or UAV (V2); hand-held brush cutter (V2)',a:'06-04-2026 10:30:00',b:'06-07-2026 10:30:00',docs:[['Tender document','GeM-Bidding-9124214.pdf']]},
-    {ref:'ARF/ARF/2025-26/0009',t:'Custom bid for cloud-based video conferencing services 2.0; data warehousing services (on-premise or cloud); managed services for cloud',a:'20-03-2026 11:06:34',b:'20-06-2026 11:06:34',docs:[['Tender document','GeM-Bidding-9053259.pdf']]},
-    {ref:'ARF/MON/2025-26/0002',t:'Testing, co-location and calibration services for 330 IoT-based ambient air quality monitoring devices against US-EPA FEM/FRM reference monitors',a:'11-03-2026 18:00:00',b:'22-04-2026 16:00:00',note:'Bid end date revised from 1 Apr 2026 to 22 Apr 2026, 16:00, by corrigendum.',docs:[['Corrigendum','calibration330%20corrigendum%20notice.pdf'],['Notice inviting tender','NIT%20for%20Testing_330device_270126..pdf']]},
-    {ref:'ARF/ARF/2025-26/0006',t:'Continuous Ambient Air Quality Monitoring System, sensor based (Q3)',a:'05-02-2026 12:30:00',b:'05-05-2026 11:30:00',docs:[['Tender document','GeM-Bidding-8840988.pdf']]},
-    {ref:'ARF/MON/2025-26/0001',t:'Supply, deployment and maintenance of an IoT-based air quality monitoring network in Delhi NCT',a:'03-06-2025 13:00:00',b:'14-06-2025 18:00:00',docs:[['Tender document','AQM%20Tender.pdf']]}];
-  const tb=q('#tendersBody');
-  if(tb){
-    const openTenders=TENDERS.filter(x=>pd(x.b)>now).sort((a,b)=>pd(b.b)-pd(a.b));
-    tb.innerHTML=openTenders.length?openTenders.map(x=>`<tr><td class="ref">${e(x.ref)}</td><td class="ttl">${e(x.t)}${x.note?`<span class="note">${e(x.note)}</span>`:''}</td><td class="dt" data-l="Opens">${fmt(pd(x.a))}<small>${tm(pd(x.a))}</small></td><td class="dt" data-l="Closes">${fmt(pd(x.b))}<small>${tm(pd(x.b))}</small></td><td class="st-c"><span class="st open">Open</span></td><td class="docs">${x.docs.map(d=>`<a href="${F+d[1]}" target="_blank" rel="noopener">${e(d[0])} (PDF) ${ar}</a>`).join('')}</td></tr>`).join('')
-      :`<tr><td colspan="6" style="color:var(--muted)">No open tenders right now.</td></tr>`;
-    q('#tendersN').textContent=openTenders.length+(openTenders.length===1?' open tender':' open tenders');
+  async function loadJobs(){
+    if(!jl) return;
+    jl.innerHTML = `<p style="color:var(--muted);padding:24px 0">Loading open roles…</p>`;
+    if(jobsCountEl) jobsCountEl.textContent = 'Loading…';
+
+    if(!window.AirawatAPI){
+      renderJobs(liveJobs);
+      return;
+    }
+
+    const res = await window.AirawatAPI.getJobs();
+    if(res.ok && Array.isArray(res.data.jobs)){
+      liveJobs = res.data.jobs;
+      renderJobs(liveJobs);
+      if(typeof window.__syncJobApplyMeta === 'function') window.__syncJobApplyMeta();
+      return;
+    }
+
+    jl.innerHTML = `<div style="padding:20px 0;color:var(--muted)"><p style="margin:0 0 12px">${e(res.error || 'Could not load live open roles right now.')}</p><button type="button" class="btn btn-outline" id="jobsRetryBtn">Retry</button></div>`;
+    if(jobsCountEl) jobsCountEl.textContent = 'Unavailable';
+    q('#jobsRetryBtn', jl)?.addEventListener('click', loadJobs);
   }
 
-  /* Opportunities dropdown */
+  if(jl) loadJobs();
+
+  /* ================================ TENDERS (/tenders) ================================ */
+  const VERIFIED_TENDERS = [
+    {ref:'ARF/ARF/2025-26/0014',t:'High-end laptop, notebook (Q2)',a:'19-10-2026 12:28:26',b:'29-12-2026 12:28:26',docs:[['Tender document','GeM-Bidding-10056769.pdf']]}
+  ];
+
+  const tb = q('#tendersBody');
+  const tendersCountEl = q('#tendersN');
+
+  function renderFallbackTenders(){
+    if(!tb) return;
+    const openTenders = VERIFIED_TENDERS.filter(x => pd(x.b) > now).sort((a,b) => pd(b.b) - pd(a.b));
+    tb.innerHTML = openTenders.length
+      ? openTenders.map(x => `<tr><td class="ref">${e(x.ref)}</td><td class="ttl">${e(x.t)}${x.note ? `<span class="note">${e(x.note)}</span>` : ''}</td><td class="dt" data-l="Opens">${fmt(pd(x.a))}<small>${tm(pd(x.a))}</small></td><td class="dt" data-l="Closes">${fmt(pd(x.b))}<small>${tm(pd(x.b))}</small></td><td class="st-c"><span class="st open">Open</span></td><td class="docs">${x.docs.map(d => `<a href="${FILES_BASE + d[1]}" target="_blank" rel="noopener">${e(d[0])} (PDF) ${ar}</a>`).join('')}</td></tr>`).join('')
+      : `<tr><td colspan="6" style="color:var(--muted)">No open tenders right now.</td></tr>`;
+    if(tendersCountEl) tendersCountEl.textContent = openTenders.length + (openTenders.length === 1 ? ' open tender' : ' open tenders');
+  }
+
+  function renderLiveTenders(list){
+    if(!tb) return;
+    const openTenders = (list || []).filter(t => String(t.status || 'open').toLowerCase() === 'open');
+    tb.innerHTML = openTenders.length
+      ? openTenders.map(x => `<tr><td class="ref">${e(x.ref)}</td><td class="ttl">${e(x.title)}</td><td class="dt" data-l="Opens">${e(x.published || '—')}</td><td class="dt" data-l="Closes">${e(x.closes || '—')}</td><td class="st-c"><span class="st open">Open</span></td><td class="docs">${x.nit ? `<a href="${e(x.nit)}" target="_blank" rel="noopener">Tender document (PDF) ${ar}</a>` : '—'}</td></tr>`).join('')
+      : `<tr><td colspan="6" style="color:var(--muted)">No open tenders right now.</td></tr>`;
+    if(tendersCountEl) tendersCountEl.textContent = openTenders.length + (openTenders.length === 1 ? ' open tender' : ' open tenders');
+  }
+
+  async function loadTenders(){
+    if(!tb) return;
+    tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">Loading open tenders…</td></tr>`;
+    if(tendersCountEl) tendersCountEl.textContent = 'Loading…';
+
+    if(!window.AirawatAPI){
+      renderFallbackTenders();
+      return;
+    }
+
+    const res = await window.AirawatAPI.getTenders();
+    if(res.ok && Array.isArray(res.data.tenders)){
+      renderLiveTenders(res.data.tenders);
+      return;
+    }
+
+    // If ERPNext API credentials are not yet configured on the server, show verified open public tender
+    if(res.data && res.data.configured === false){
+      renderFallbackTenders();
+      return;
+    }
+
+    tb.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">${e(res.error || 'Could not load tenders right now.')} <button type="button" class="btn btn-outline" id="tendersRetryBtn" style="margin-left:10px;padding:6px 12px;font-size:12px">Retry</button></td></tr>`;
+    if(tendersCountEl) tendersCountEl.textContent = 'Unavailable';
+    q('#tendersRetryBtn', tb)?.addEventListener('click', loadTenders);
+  }
+
+  if(tb) loadTenders();
+
+  /* ================================ OPPORTUNITIES DROPDOWN ================================ */
   const od=q('#oppDD');
   if(od){ const btn=od.querySelector('button'); const set=o=>{od.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);};
     btn.addEventListener('click',ev=>{ev.stopPropagation();set(!od.classList.contains('open'));});
@@ -1514,11 +1680,13 @@ route();
     const mark=()=>{const r=(typeof state!=='undefined'&&state.cur)?state.cur:(typeof routeFromPath==='function'?routeFromPath(location.pathname):(location.hash||'#home').slice(1));set(false);od.classList.toggle('active',r==='jobs'||r==='job-apply'||r==='tenders');};
     window.addEventListener('routechange',mark); window.addEventListener('hashchange',mark); mark(); }
 
-  /* Login: field-level validation & invalid credential error feedback */
+  /* ================================ EMPLOYEE LOGIN (/login) ================================ */
   const card=q('.lg-card');
   if(card){
     const msg=q('.lg-msg',card);
     const emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    let loginBusy = false;
+
     const setErr=(inp,errId,text)=>{
       const bad=!!text;
       if(inp){ inp.toggleAttribute('aria-invalid',bad); inp.closest('.jf-f')?.classList.toggle('bad',bad); }
@@ -1546,7 +1714,7 @@ route();
     const valPass=(inp,errId)=>{
       const v=(inp?.value||'');
       if(!v.trim()) return setErr(inp,errId,'Password is required.');
-      if(v.length<6) return setErr(inp,errId,'Password must be at least 6 characters.');
+      if(v.length<4) return setErr(inp,errId,'Password must be at least 4 characters.');
       return setErr(inp,errId,'');
     };
 
@@ -1554,9 +1722,11 @@ route();
     if(lgP){ lgP.addEventListener('blur',()=>valPass(lgP,'lg_pErr')); lgP.addEventListener('input',()=>{ setErr(lgP,'lg_pErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
     if(lgFE){ lgFE.addEventListener('blur',()=>valEmail(lgFE,'lg_feErr')); lgFE.addEventListener('input',()=>{ setErr(lgFE,'lg_feErr',''); msg.textContent=''; msg.className='lg-msg'; }); }
 
-    qa('.lg-p',card).forEach(f=>f.addEventListener('submit',ev=>{
+    qa('.lg-p',card).forEach(f=>f.addEventListener('submit', async ev => {
       ev.preventDefault();
+      if(loginBusy) return;
       msg.textContent=''; msg.className='lg-msg';
+
       if(f.dataset.lp==='login'){
         const badE=valEmail(lgE,'lg_eErr');
         const badP=valPass(lgP,'lg_pErr');
@@ -1566,13 +1736,32 @@ route();
           (badE?lgE:lgP).focus();
           return;
         }
-        setErr(lgE,'lg_eErr','');
-        setErr(lgP,'lg_pErr','');
-        lgE.setAttribute('aria-invalid','true'); lgE.closest('.jf-f')?.classList.add('bad');
-        lgP.setAttribute('aria-invalid','true'); lgP.closest('.jf-f')?.classList.add('bad');
-        msg.className='lg-msg err';
-        msg.textContent='Incorrect email or password. Please check your Airawat employee credentials and try again.';
-        lgP.focus();
+        const submitBtn = f.querySelector('button[type="submit"]');
+        const origHtml = submitBtn ? submitBtn.innerHTML : '';
+        loginBusy = true;
+        if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = 'Signing in…'; }
+
+        try {
+          const res = window.AirawatAPI
+            ? await window.AirawatAPI.loginEmployee(lgE.value.trim(), lgP.value)
+            : { ok: false, error: 'Authentication service is unavailable.' };
+
+          if(res.ok && res.data && res.data.redirectUrl){
+            msg.className='lg-msg';
+            msg.textContent = `Welcome${res.data.user ? ', ' + res.data.user : ''}. Redirecting to Airawat workspace…`;
+            window.location.href = res.data.redirectUrl;
+            return;
+          }
+
+          lgE.setAttribute('aria-invalid','true'); lgE.closest('.jf-f')?.classList.add('bad');
+          lgP.setAttribute('aria-invalid','true'); lgP.closest('.jf-f')?.classList.add('bad');
+          msg.className='lg-msg err';
+          msg.textContent = res.error || 'Incorrect email or password. Please check your Airawat employee credentials and try again.';
+          lgP.focus();
+        } finally {
+          loginBusy = false;
+          if(submitBtn){ submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
+        }
       } else if(f.dataset.lp==='forgot'){
         const badFE=valEmail(lgFE,'lg_feErr');
         if(badFE){
@@ -1589,14 +1778,15 @@ route();
           return;
         }
         msg.className='lg-msg';
-        msg.textContent='If an Airawat employee account exists for this email, password reset instructions will be sent.';
+        msg.innerHTML='Password resets are handled on the official Airawat workspace. <a href="https://airawat.org/login#forgot" target="_blank" rel="noopener" style="text-decoration:underline;color:inherit">Open password reset →</a>';
       }
     }));
   }
 
-  /* Job Application (/jobs/apply) + Google reCAPTCHA v2 */
+  /* ================================ JOB APPLICATION (/jobs/apply) ================================ */
   const jaForm = q('#jaForm');
   if(jaForm){
+    const MAX_RESUME_BYTES = 2 * 1024 * 1024; // 2 MB (matches ERPNext limit)
     const openingEl = q('#ja_opening');
     const fileEl = q('#ja_resume');
     const attachBtn = q('#jaAttachBtn');
@@ -1604,11 +1794,22 @@ route();
     const fileClearBtn = q('#jaFileClear');
     const statusBadge = q('#jaStatus');
     const formErr = q('#jaFormErr');
+    const submitBtn = q('#jaSubmitBtn');
     const captchaBox = q('#jaCaptchaBox');
     const captchaErr = q('#ja_captchaErr');
     const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     let captchaWidgetId = null;
     let captchaLoading = false;
+    let jaSubmitting = false;
+
+    function fileToBase64(file){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Could not read resume file.'));
+        reader.readAsDataURL(file);
+      });
+    }
 
     function renderRecaptcha(){
       if(!captchaBox || captchaWidgetId !== null) return;
@@ -1637,7 +1838,7 @@ route();
     }
 
     function syncJobMeta(ref){
-      const match = JOBS.find(j => j.ref === ref) || JOBS[0];
+      const match = liveJobs.find(j => j.ref === ref) || liveJobs[0];
       const val = ref || (match && match.ref) || 'HR-OPN-2026-0067';
       if(openingEl) openingEl.value = val;
       const hiddenEl = q('#ja_opening_val'); if(hiddenEl) hiddenEl.value = val;
@@ -1645,8 +1846,11 @@ route();
         const rt = q('#jaRoleTitle'), rr = q('#jaRoleRef'), rl = q('#jaRoleLoc'), jd = q('#jaJdLink');
         if(rt) rt.textContent = match.title;
         if(rr) rr.textContent = 'Ref. ' + match.ref;
-        if(rl) rl.textContent = match.place + ' · ' + match.type;
-        if(jd) jd.href = match.jd;
+        if(rl) rl.textContent = (match.loc || match.place || 'Kanpur') + ' · ' + (match.type || 'Full-time');
+        if(jd){
+          if(match.jd){ jd.href = match.jd; jd.hidden = false; }
+          else { jd.hidden = true; }
+        }
       }
     }
 
@@ -1654,6 +1858,7 @@ route();
       const params = new URLSearchParams(location.search);
       syncJobMeta(params.get('job'));
     }
+    window.__syncJobApplyMeta = syncJobFromUrl;
 
     document.addEventListener('click', ev => {
       const btn = ev.target.closest('a[data-apply-job]');
@@ -1681,15 +1886,15 @@ route();
       fileEl.addEventListener('change', () => {
         const f = fileEl.files && fileEl.files[0];
         if(!f){
-          fileNameEl.textContent = 'No file selected (PDF, DOC, DOCX · max 5 MB)';
+          fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
           fileClearBtn.hidden = true;
           return;
         }
-        if(f.size > 5 * 1024 * 1024){
+        if(f.size > MAX_RESUME_BYTES){
           fileEl.value = '';
-          fileNameEl.textContent = 'No file selected (PDF, DOC, DOCX · max 5 MB)';
+          fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
           fileClearBtn.hidden = true;
-          setJaErr(fileEl, 'ja_resumeErr', 'Resume file must be 5 MB or smaller.');
+          setJaErr(fileEl, 'ja_resumeErr', 'Resume file must be 2 MB or smaller.');
           return;
         }
         fileNameEl.textContent = f.name + ' (' + (f.size / 1024).toFixed(0) + ' KB)';
@@ -1700,7 +1905,7 @@ route();
     if(fileClearBtn && fileEl){
       fileClearBtn.addEventListener('click', () => {
         fileEl.value = '';
-        fileNameEl.textContent = 'No file selected (PDF, DOC, DOCX · max 5 MB)';
+        fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
         fileClearBtn.hidden = true;
       });
     }
@@ -1791,7 +1996,7 @@ route();
       jaForm.reset();
       resetCustomDds();
       clearJaErrors();
-      if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 5 MB';
+      if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
       if(fileClearBtn) fileClearBtn.hidden = true;
       if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
       if(typeof go === 'function') go('jobs'); else location.hash = 'jobs';
@@ -1801,7 +2006,7 @@ route();
       jaForm.reset();
       resetCustomDds();
       clearJaErrors();
-      if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 5 MB';
+      if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
       if(fileClearBtn) fileClearBtn.hidden = true;
       if(statusBadge){ statusBadge.textContent = 'Not Saved'; statusBadge.classList.remove('saved'); }
       if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
@@ -1810,15 +2015,16 @@ route();
       q('#ja_email')?.focus();
     });
 
-    jaForm.addEventListener('submit', ev => {
+    jaForm.addEventListener('submit', async ev => {
       ev.preventDefault();
+      if(jaSubmitting) return;
       clearJaErrors();
       let firstBad = null;
       const fail = (el, errId, msg) => { setJaErr(el, errId, msg); if(!firstBad) firstBad = el; };
 
       const email = q('#ja_email'), name = q('#ja_name'), dob = q('#ja_dob'), addr = q('#ja_addr');
-      const mobile = q('#ja_mobile'), qual = q('#ja_qual'), exp = q('#ja_exp');
-      const emp = q('#ja_emp'), ectc = q('#ja_ectc');
+      const cc = q('#ja_cc'), mobile = q('#ja_mobile'), qual = q('#ja_qual'), exp = q('#ja_exp');
+      const emp = q('#ja_emp'), notice = q('#ja_notice'), cctc = q('#ja_cctc'), ectc = q('#ja_ectc');
 
       if(!email.value.trim()) fail(email, 'ja_emailErr', 'Email address is required.');
       else if(!emailRe.test(email.value.trim())) fail(email, 'ja_emailErr', 'Please enter a valid email address.');
@@ -1829,11 +2035,11 @@ route();
       if(!mobile.value.trim() || !/^\d{7,15}$/.test(mobile.value.replace(/[\s-]/g, ''))) fail(mobile, 'ja_mobileErr', 'Enter a valid 7 to 15 digit mobile number.');
       if(!qual.value.trim()) fail(qual, 'ja_qualErr', 'Highest qualification is required.');
       if(!exp.value.trim() || !/^\d{1,2}(\.\d{1,2})?$/.test(exp.value.trim())) fail(exp, 'ja_expErr', 'Enter experience in yy.mm format (e.g. 05.06).');
-      if(!fileEl.files || !fileEl.files.length) fail(attachBtn, 'ja_resumeErr', 'Please attach your resume (PDF, DOC, or DOCX).');
+      if(!fileEl.files || !fileEl.files.length) fail(attachBtn, 'ja_resumeErr', 'Please attach your resume (PDF, DOC, or DOCX · max 2 MB).');
+      else if(fileEl.files[0].size > MAX_RESUME_BYTES) fail(attachBtn, 'ja_resumeErr', 'Resume file must be 2 MB or smaller.');
       if(!emp.value) fail(q('#ja_empBtn') || emp, 'ja_empErr', 'Please select your current employment status.');
       if(!ectc.value.trim() || Number(ectc.value) <= 0) fail(ectc, 'ja_ectcErr', 'Expected CTC (in Lakhs) is required.');
 
-      // Verify Google reCAPTCHA before allowing submit
       const captchaToken = (window.grecaptcha && captchaWidgetId !== null) ? window.grecaptcha.getResponse(captchaWidgetId) : '';
       if(!captchaToken){
         if(captchaErr) captchaErr.textContent = 'Please complete the Google reCAPTCHA verification before submitting.';
@@ -1847,11 +2053,55 @@ route();
         return;
       }
 
-      if(statusBadge){ statusBadge.textContent = 'Submitted'; statusBadge.classList.add('saved'); }
-      q('#jaFields').hidden = true;
-      q('#jaOk').hidden = false;
-      q('#jaOkTitle').textContent = `Thank you, ${name.value.trim().split(/\s+/)[0]}. Your application has been submitted.`;
-      q('#jaOkSub').textContent = `Reference: ${openingEl.value} · We have recorded your application for review and will reach out to ${email.value.trim()} if shortlisted.`;
+      jaSubmitting = true;
+      const origHtml = submitBtn ? submitBtn.innerHTML : '';
+      if(submitBtn){ submitBtn.disabled = true; submitBtn.textContent = 'Submitting…'; }
+
+      try {
+        const resumeFile = fileEl.files[0];
+        const resumeBase64 = await fileToBase64(resumeFile);
+        const payload = {
+          job_title: (openingEl && openingEl.value) || (q('#ja_opening_val')?.value) || '',
+          email_id: email.value.trim(),
+          applicant_name: name.value.trim(),
+          date_of_birth: dob.value,
+          address: addr.value.trim(),
+          phone_number: `${(cc && cc.value) || '+91'}-${mobile.value.replace(/[\s-]/g, '')}`,
+          qualification: qual.value.trim(),
+          total_experience_in_years: exp.value.trim(),
+          current_employment_status: emp.value,
+          current_ctc: cctc ? cctc.value.trim() : '',
+          expected_ctc: ectc.value.trim(),
+          notice_period: notice ? notice.value.trim() : '',
+          resume_filename: resumeFile.name,
+          resume_base64: resumeBase64,
+          recaptcha_token: captchaToken
+        };
+
+        const res = window.AirawatAPI
+          ? await window.AirawatAPI.submitJobApplication(payload)
+          : { ok: false, error: 'Application service is unavailable.' };
+
+        if(res.ok){
+          if(statusBadge){ statusBadge.textContent = 'Submitted'; statusBadge.classList.add('saved'); }
+          q('#jaFields').hidden = true;
+          q('#jaOk').hidden = false;
+          q('#jaOkTitle').textContent = `Thank you, ${name.value.trim().split(/\s+/)[0]}. Your application has been submitted.`;
+          q('#jaOkSub').textContent = `Reference: ${payload.job_title}${res.data && res.data.id ? ' · Application ID: ' + res.data.id : ''} · We have recorded your application for review and will reach out to ${payload.email_id} if shortlisted.`;
+          return;
+        }
+
+        // Honest error handling — preserve form inputs and show official ERPNext fallback link if available
+        const fb = res.data && res.data.fallbackUrl;
+        formErr.innerHTML = e(res.error || 'Could not submit your application right now. Please try again.')
+          + (fb ? ` <a href="${e(fb)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:600;color:inherit">Submit on airawat.org portal →</a>` : '');
+        if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
+      } catch(err){
+        formErr.textContent = (err && err.message) || 'Could not submit your application right now. Please try again.';
+      } finally {
+        jaSubmitting = false;
+        if(submitBtn){ submitBtn.disabled = false; submitBtn.innerHTML = origHtml; }
+      }
     });
   }
 })();
