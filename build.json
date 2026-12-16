@@ -32,6 +32,7 @@
     "src/pages/blogs/unbundling-the-state.html",
     "src/pages/team.html",
     "src/pages/opportunities/jobs.html",
+    "src/pages/opportunities/job-apply.html",
     "src/pages/opportunities/tenders.html",
     "src/pages/opportunities/login.html",
     "src/pages/join.html"

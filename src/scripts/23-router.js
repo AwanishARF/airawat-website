@@ -3,7 +3,7 @@ const state = {interest:'', idea:'', from:'home'};
 const PATHS = {
   home:'/', 'how-we-work':'/how-we-work', platform:'/platform', solutions:'/solutions',
   products:'/products', marketplace:'/marketplace', 'case-studies':'/case-studies',
-  blogs:'/blogs', team:'/team', jobs:'/jobs', tenders:'/tenders', join:'/join', login:'/login'
+  blogs:'/blogs', team:'/team', jobs:'/jobs', 'job-apply':'/jobs/apply', tenders:'/tenders', join:'/join', login:'/login'
 };
 const pathOf = r => {
   if(PATHS[r]) return PATHS[r];
