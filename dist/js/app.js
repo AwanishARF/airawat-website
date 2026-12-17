@@ -556,7 +556,7 @@ const routeFromPath = pathname => {
   if(p.startsWith('/blogs/')) return 'blog-' + p.slice(7);
   return 'home';
 };
-function interestLabel(v){ if(!v) return ''; if(v==='demo') return 'A product demo'; if(v==='partner') return 'Building on Airawat'; return bySlug[v] ? bySlug[v].name+' demo' : v; }
+function interestLabel(v){ if(!v) return ''; if(v==='demo') return 'AirawatOS Platform Demo'; if(v==='solutions') return 'City Solutions Bundle'; if(v==='partner') return 'Building on Airawat'; return bySlug[v] ? bySlug[v].name : v; }
 
 /* Navigation supports both clean path URLs (/platform, /products/<slug>) and legacy #hash deep links. */
 function readInitialRoute(){
@@ -631,6 +631,7 @@ function fillJoin(){
   if(ideaBox && ideaTx){ ideaBox.hidden = !state.idea; ideaTx.textContent = state.idea || ''; }
   $('#dn_i').textContent = state.interest||'(none)'; $('#dn_s').textContent = pathOf(state.from);
   $('#jint').hidden = !state.interest; $('#jintName').textContent = interestLabel(state.interest);
+  if(typeof window.__syncJoinProductDropdown === 'function') window.__syncJoinProductDropdown(state.interest);
 }
 document.addEventListener('click',e=>{
   const a = e.target.closest('a[href^="#"]'); if(!a) return;
@@ -752,7 +753,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
 
   function validateName(){
     const val = nameEl.value.trim();
-    if(!val) return setFieldError(nameEl, nameErr, '');
+    if(!val) return setFieldError(nameEl, nameErr, 'Full name is required.');
     if(val.length < 2) return setFieldError(nameEl, nameErr, 'Full name must be at least 2 characters.');
     if(!/^[a-zA-Z\u00C0-\u024F\s.'-]+$/.test(val)) return setFieldError(nameEl, nameErr, 'Please enter a valid full name using letters only.');
     return setFieldError(nameEl, nameErr, '');
@@ -782,10 +783,68 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   nameEl.addEventListener('input', ()=>{ setFieldError(nameEl, nameErr, ''); formErr.textContent = ''; });
   emailEl.addEventListener('input', ()=>{ setFieldError(emailEl, emailErr, ''); formErr.textContent = ''; });
 
+  /* Solution / Product selector dropdown (.jf-dd) */
+  const prodDD = $('#jprodDD');
+  const prodBtn = $('#jprodBtn');
+  const prodMenu = $('#jprodMenu');
+  const prodVal = $('#jprodVal');
+  const DEFAULT_PROD_LABEL = 'Select a solution or product (optional)';
+
+  function closeProdDD(){
+    if(!prodDD || !prodBtn || !prodMenu) return;
+    prodDD.classList.remove('open');
+    prodBtn.setAttribute('aria-expanded', 'false');
+    prodMenu.hidden = true;
+  }
+
+  function syncProdDD(val){
+    if(!prodDD || !prodBtn || !prodMenu || !prodVal) return;
+    const v = String(val || '').trim();
+    const opts = [...prodMenu.querySelectorAll('li[role="option"]')];
+    const match = opts.find(o => o.dataset.v === v);
+    opts.forEach(o => o.setAttribute('aria-selected', String(o === match)));
+    if(match){
+      prodVal.textContent = match.textContent.trim();
+      prodBtn.classList.remove('is-placeholder');
+    } else if(v){
+      prodVal.textContent = typeof interestLabel === 'function' ? interestLabel(v) : v;
+      prodBtn.classList.remove('is-placeholder');
+    } else {
+      prodVal.textContent = DEFAULT_PROD_LABEL;
+      prodBtn.classList.add('is-placeholder');
+    }
+  }
+  window.__syncJoinProductDropdown = syncProdDD;
+
+  if(prodDD && prodBtn && prodMenu){
+    prodBtn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const willOpen = !prodDD.classList.contains('open');
+      prodDD.classList.toggle('open', willOpen);
+      prodBtn.setAttribute('aria-expanded', String(willOpen));
+      prodMenu.hidden = !willOpen;
+    });
+    prodMenu.addEventListener('click', ev => {
+      const li = ev.target.closest('li[role="option"]');
+      if(!li) return;
+      const v = li.dataset.v || '';
+      state.interest = v;
+      $('#f_interest').value = v;
+      syncProdDD(v);
+      if(typeof fillJoin === 'function') fillJoin();
+      closeProdDD();
+      prodBtn.focus();
+    });
+    document.addEventListener('click', ev => { if(!prodDD.contains(ev.target)) closeProdDD(); });
+    document.addEventListener('keydown', ev => { if(ev.key === 'Escape') closeProdDD(); });
+    syncProdDD(state.interest);
+  }
+
   jokReset?.addEventListener('click', ()=>{
     $('#jok').hidden = true;
     $('#jfields').hidden = false;
     F.reset();
+    state.interest = '';
     state.idea = '';
     fillJoin();
     nameEl.focus();
