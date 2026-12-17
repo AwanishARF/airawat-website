@@ -9,8 +9,40 @@
    ============================================================ */
 
 const { readJsonBody, sendJson, erpFetch, hasApiToken, getErpBaseUrl } = require('./_erpnext');
+const { checkRateLimit } = require('./_rate-limit');
 
 const MAX_RESUME_BYTES = 2 * 1024 * 1024; // 2 MB (matches ERPNext web form limit)
+
+// Allowed file types for resume upload (PDF and DOCX only)
+const ALLOWED_MIME_TYPES = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+const ALLOWED_EXTENSIONS = ['.pdf', '.docx'];
+
+// Magic bytes for file type validation
+const MAGIC_BYTES = {
+  pdf: [0x25, 0x50, 0x44, 0x46], // %PDF
+  docx: [0x50, 0x4B, 0x03, 0x04]  // PK (ZIP container)
+};
+
+function validateFileType(buffer, filename) {
+  const ext = filename.toLowerCase().slice(filename.lastIndexOf('.'));
+  if (!ALLOWED_EXTENSIONS.includes(ext)) {
+    return { valid: false, error: 'Only PDF and DOCX files are allowed.' };
+  }
+
+  const first4 = Array.from(buffer.slice(0, 4));
+  
+  if (ext === '.pdf') {
+    if (!MAGIC_BYTES.pdf.every((byte, i) => first4[i] === byte)) {
+      return { valid: false, error: 'Invalid PDF file.' };
+    }
+  } else if (ext === '.docx') {
+    if (!MAGIC_BYTES.docx.every((byte, i) => first4[i] === byte)) {
+      return { valid: false, error: 'Invalid DOCX file.' };
+    }
+  }
+
+  return { valid: true };
+}
 
 async function verifyRecaptcha(token) {
   const secret = (process.env.RECAPTCHA_SECRET_KEY || '').trim();
@@ -32,6 +64,11 @@ async function verifyRecaptcha(token) {
 }
 
 module.exports = async function handler(req, res) {
+  // Apply rate limiting: 5 requests per minute per IP
+  if (!checkRateLimit(req, res, { windowMs: 60 * 1000, maxRequests: 5 })) {
+    return; // Rate limit exceeded, response already sent
+  }
+
   if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
 
   try {
@@ -69,6 +106,11 @@ module.exports = async function handler(req, res) {
     const resumeBuf = Buffer.from(cleanB64, 'base64');
     if (resumeBuf.length > MAX_RESUME_BYTES) {
       return sendJson(res, 400, { ok: false, error: 'Resume file exceeds the 2 MB maximum size limit.' });
+    }
+
+    const fileValidation = validateFileType(resumeBuf, resumeName);
+    if (!fileValidation.valid) {
+      return sendJson(res, 400, { ok: false, error: fileValidation.error });
     }
 
     const captcha = await verifyRecaptcha(recaptchaToken);

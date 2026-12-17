@@ -10,8 +10,33 @@
    ============================================================ */
 
 const { readJsonBody, sendJson, erpFetch } = require('./_erpnext');
+const { checkRateLimit } = require('./_rate-limit');
+
+async function verifyRecaptcha(token) {
+  const secret = (process.env.RECAPTCHA_SECRET_KEY || '').trim();
+  if (!secret) return { verified: true, skipped: true };
+  if (!token) return { verified: false, error: 'Please complete the reCAPTCHA verification.' };
+
+  try {
+    const resp = await fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: token }).toString()
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (data && data.success) return { verified: true };
+    return { verified: false, error: 'reCAPTCHA verification failed. Please try again.' };
+  } catch (_) {
+    return { verified: false, error: 'Could not verify reCAPTCHA right now. Please try again.' };
+  }
+}
 
 module.exports = async function handler(req, res) {
+  // Apply rate limiting: 10 requests per minute per IP
+  if (!checkRateLimit(req, res, { windowMs: 60 * 1000, maxRequests: 10 })) {
+    return; // Rate limit exceeded, response already sent
+  }
+
   if (req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'Method not allowed' });
   try {
     const body = await readJsonBody(req, 32768);
@@ -20,6 +45,13 @@ module.exports = async function handler(req, res) {
     const interest = String(body.interest || '').trim().slice(0, 120);
     const idea = String(body.idea || '').trim().slice(0, 1500);
     const sourcePage = String(body.source_page || '').trim().slice(0, 120);
+    const recaptchaToken = String(body.recaptcha_token || '').trim();
+
+    // Verify reCAPTCHA if configured
+    const captcha = await verifyRecaptcha(recaptchaToken);
+    if (!captcha.verified) {
+      return sendJson(res, 400, { ok: false, error: captcha.error });
+    }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return sendJson(res, 400, { ok: false, error: 'Valid email address is required.' });
