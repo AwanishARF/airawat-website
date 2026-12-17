@@ -94,6 +94,13 @@ module.exports = async function handler(req, res) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return sendJson(res, 400, { ok: false, error: 'Valid email address is required.' });
     if (applicantName.length < 2) return sendJson(res, 400, { ok: false, error: 'Applicant name is required.' });
     if (!dob) return sendJson(res, 400, { ok: false, error: 'Date of birth is required.' });
+    const dobMatch = dob.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!dobMatch) return sendJson(res, 400, { ok: false, error: 'Please enter a valid date of birth.' });
+    const by = Number(dobMatch[1]), bm = Number(dobMatch[2]) - 1, bd = Number(dobMatch[3]);
+    const now = new Date();
+    let age = now.getFullYear() - by;
+    if (now.getMonth() < bm || (now.getMonth() === bm && now.getDate() < bd)) age--;
+    if (age < 18) return sendJson(res, 400, { ok: false, error: 'Applicant must be at least 18 years old.' });
     if (address.length < 5) return sendJson(res, 400, { ok: false, error: 'Present residential address is required.' });
     if (!phone || phone.replace(/\D/g, '').length < 7) return sendJson(res, 400, { ok: false, error: 'Valid mobile number is required.' });
     if (!qualification) return sendJson(res, 400, { ok: false, error: 'Highest qualification is required.' });

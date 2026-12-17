@@ -365,6 +365,171 @@
       return bad;
     }
 
+    function isAtLeast18(dobStr){
+      const m = String(dobStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if(!m) return false;
+      const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+      const birth = new Date(y, mo, d);
+      if(birth.getFullYear() !== y || birth.getMonth() !== mo || birth.getDate() !== d) return false;
+      const today = new Date();
+      let age = today.getFullYear() - y;
+      const md = today.getMonth() - mo;
+      if(md < 0 || (md === 0 && today.getDate() < d)) age--;
+      return age >= 18;
+    }
+
+    const dobEl = q('#ja_dob');
+    const dobTextEl = q('#ja_dobText');
+    const calWrap = q('#jaCal');
+    const calBtn = q('#jaCalBtn');
+    const calPop = q('#jaCalPop');
+    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    function formatDisplayDate(iso){
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    }
+
+    function parseTypedDate(str){
+      const clean = String(str || '').trim();
+      const m = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if(!m) return null;
+      const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+      const dt = new Date(y, mo - 1, d);
+      if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+      return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function checkDob(){
+      if(!dobEl) return false;
+      const target = dobTextEl || dobEl;
+      if(!dobEl.value){
+        if(dobTextEl && dobTextEl.value.trim()){
+          return setJaErr(target, 'ja_dobErr', 'Enter a valid date in DD/MM/YYYY format.');
+        }
+        return setJaErr(target, 'ja_dobErr', 'Date of birth is required.');
+      }
+      if(!isAtLeast18(dobEl.value)) return setJaErr(target, 'ja_dobErr', 'Applicant must be at least 18 years old.');
+      return setJaErr(target, 'ja_dobErr', '');
+    }
+
+    if(calWrap && calPop && dobEl && dobTextEl){
+      const today = new Date();
+      const maxYear = today.getFullYear() - 18;
+      const minYear = 1945;
+      let viewY = Math.min(2000, maxYear);
+      let viewM = today.getMonth();
+
+      function closeCal(){
+        calWrap.classList.remove('open');
+        calPop.hidden = true;
+        dobTextEl.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderCal(){
+        const firstDay = new Date(viewY, viewM, 1).getDay();
+        const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+        const prevDays = new Date(viewY, viewM, 0).getDate();
+        const selIso = dobEl.value;
+        const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+
+        let mOpts = MONTHS.map((mn, i) => `<option value="${i}"${i === viewM ? ' selected' : ''}>${mn.slice(0,3)}</option>`).join('');
+        let yOpts = '';
+        for(let y = maxYear; y >= minYear; y--){
+          yOpts += `<option value="${y}"${y === viewY ? ' selected' : ''}>${y}</option>`;
+        }
+
+        const cells = [];
+        for(let i = firstDay - 1; i >= 0; i--){
+          const d = prevDays - i;
+          const dt = new Date(viewY, viewM - 1, d);
+          const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const dis = dt > maxDate;
+          cells.push(`<button type="button" class="ja-cal-day out${selIso===iso?' sel':''}" data-iso="${iso}"${dis?' disabled':''}>${d}</button>`);
+        }
+        for(let d = 1; d <= daysInMonth; d++){
+          const dt = new Date(viewY, viewM, d);
+          const iso = `${viewY}-${String(viewM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const dis = dt > maxDate;
+          cells.push(`<button type="button" class="ja-cal-day${selIso===iso?' sel':''}" data-iso="${iso}"${dis?' disabled':''}>${d}</button>`);
+        }
+        const rem = (7 - (cells.length % 7)) % 7;
+        for(let d = 1; d <= rem; d++){
+          const dt = new Date(viewY, viewM + 1, d);
+          const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const dis = dt > maxDate;
+          cells.push(`<button type="button" class="ja-cal-day out${selIso===iso?' sel':''}" data-iso="${iso}"${dis?' disabled':''}>${d}</button>`);
+        }
+
+        calPop.innerHTML = `<div class="ja-cal-head"><div class="ja-cal-sels"><select class="ja-cal-sel" data-cal="m" aria-label="Month">${mOpts}</select><select class="ja-cal-sel" data-cal="y" aria-label="Year">${yOpts}</select></div><div class="ja-cal-nav"><button type="button" data-cal="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" data-cal="next" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button></div></div><div class="ja-cal-wk"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="ja-cal-grid">${cells.join('')}</div><div class="ja-cal-foot"><span>18+ years required</span><button type="button" class="ja-cal-clr" data-cal="clear">Clear</button></div>`;
+      }
+
+      function openCal(){
+        if(dobEl.value){
+          const m = dobEl.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if(m){ viewY = Math.min(maxYear, Math.max(minYear, Number(m[1]))); viewM = Number(m[2]) - 1; }
+        }
+        renderCal();
+        calWrap.classList.add('open');
+        calPop.hidden = false;
+        dobTextEl.setAttribute('aria-expanded', 'true');
+      }
+
+      calBtn?.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if(calPop.hidden) openCal(); else closeCal();
+      });
+      dobTextEl.addEventListener('click', ev => {
+        ev.stopPropagation();
+        if(calPop.hidden) openCal();
+      });
+      dobTextEl.addEventListener('input', () => {
+        const parsed = parseTypedDate(dobTextEl.value);
+        dobEl.value = parsed || '';
+        setJaErr(dobTextEl, 'ja_dobErr', '');
+      });
+      dobTextEl.addEventListener('blur', () => {
+        const parsed = parseTypedDate(dobTextEl.value);
+        if(parsed){ dobEl.value = parsed; dobTextEl.value = formatDisplayDate(parsed); }
+        if(dobTextEl.value.trim()) checkDob();
+      });
+
+      calPop.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const btn = ev.target.closest('button');
+        if(!btn) return;
+        if(btn.dataset.iso){
+          dobEl.value = btn.dataset.iso;
+          dobTextEl.value = formatDisplayDate(btn.dataset.iso);
+          checkDob();
+          closeCal();
+          dobTextEl.focus();
+          return;
+        }
+        if(btn.dataset.cal === 'prev'){
+          viewM--; if(viewM < 0){ viewM = 11; viewY = Math.max(minYear, viewY - 1); }
+          renderCal();
+        } else if(btn.dataset.cal === 'next'){
+          viewM++; if(viewM > 11){ viewM = 0; viewY = Math.min(maxYear, viewY + 1); }
+          renderCal();
+        } else if(btn.dataset.cal === 'clear'){
+          dobEl.value = '';
+          dobTextEl.value = '';
+          setJaErr(dobTextEl, 'ja_dobErr', '');
+          closeCal();
+        }
+      });
+      calPop.addEventListener('change', ev => {
+        const sel = ev.target.closest('select[data-cal]');
+        if(!sel) return;
+        if(sel.dataset.cal === 'm') viewM = Number(sel.value);
+        if(sel.dataset.cal === 'y') viewY = Number(sel.value);
+        renderCal();
+      });
+      document.addEventListener('click', ev => { if(!calWrap.contains(ev.target)) closeCal(); });
+      document.addEventListener('keydown', ev => { if(ev.key === 'Escape') closeCal(); });
+    }
+
     function clearJaErrors(){
       qa('.ja-f', jaForm).forEach(f => f.classList.remove('bad'));
       qa('.ja-err', jaForm).forEach(s => { s.textContent = ''; });
@@ -477,7 +642,12 @@
       else if(!emailRe.test(email.value.trim())) fail(email, 'ja_emailErr', 'Please enter a valid email address.');
 
       if(!name.value.trim() || name.value.trim().length < 2) fail(name, 'ja_nameErr', 'Applicant name is required.');
-      if(!dob.value) fail(dob, 'ja_dobErr', 'Date of birth is required.');
+      const dobTarget = q('#ja_dobText') || dob;
+      if(!dob.value){
+        fail(dobTarget, 'ja_dobErr', (dobTextEl && dobTextEl.value.trim()) ? 'Enter a valid date in DD/MM/YYYY format.' : 'Date of birth is required.');
+      } else if(!isAtLeast18(dob.value)){
+        fail(dobTarget, 'ja_dobErr', 'Applicant must be at least 18 years old.');
+      }
       if(!addr.value.trim() || addr.value.trim().length < 5) fail(addr, 'ja_addrErr', 'Present residential address is required.');
       if(!mobile.value.trim() || !/^\d{7,15}$/.test(mobile.value.replace(/[\s-]/g, ''))) fail(mobile, 'ja_mobileErr', 'Enter a valid 7 to 15 digit mobile number.');
       if(!qual.value.trim()) fail(qual, 'ja_qualErr', 'Highest qualification is required.');
