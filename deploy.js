@@ -9,6 +9,23 @@ const path = require('path');
 const { execSync } = require('child_process');
 
 const ROOT = __dirname;
+
+// Load .env file if present (for local development)
+function loadEnvFile() {
+  const envPath = path.join(ROOT, '.env');
+  if (fs.existsSync(envPath)) {
+    const envContent = fs.readFileSync(envPath, 'utf8');
+    envContent.split(/\r?\n/).forEach(line => {
+      const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+      if (match && process.env[match[1]] === undefined) {
+        let value = match[2].replace(/^['"]|['"]$/g, '');
+        process.env[match[1]] = value;
+      }
+    });
+  }
+}
+
+loadEnvFile();
 const REQUIRED_ENV_VARS = [
   'ERPNEXT_BASE_URL',
   'ERPNEXT_API_KEY',
