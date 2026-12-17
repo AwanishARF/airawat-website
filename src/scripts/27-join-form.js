@@ -61,7 +61,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   const prodBtn = $('#jprodBtn');
   const prodMenu = $('#jprodMenu');
   const prodVal = $('#jprodVal');
-  const DEFAULT_PROD_LABEL = 'Select a solution or product (optional)';
+  const DEFAULT_PROD_LABEL = 'Select a product (optional)';
 
   function closeProdDD(){
     if(!prodDD || !prodBtn || !prodMenu) return;
