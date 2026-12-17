@@ -7,7 +7,9 @@
     "build": "node build.js",
     "dev": "node build.js --serve",
     "watch": "node build.js --watch",
+    "server": "node server.js",
     "deploy": "node deploy.js",
+    "deploy:local": "node deploy.js --platform=local",
     "deploy:vercel": "node deploy.js --platform=vercel",
     "deploy:netlify": "node deploy.js --platform=netlify",
     "deploy:skip-build": "node deploy.js --skip-build"

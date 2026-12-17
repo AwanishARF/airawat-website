@@ -40,9 +40,94 @@ Before deploying, ensure these environment variables are set in your deployment 
 
 ## Deployment Methods
 
-### Method 1: Using the Deployment Script (Recommended)
+### Method 1: Local Deployment (Your Own Server)
 
-The project includes an automated deployment script that performs pre-flight checks and deployment.
+Deploy to your own server with full API support using the built-in Node.js server.
+
+```bash
+# Build and prepare for local deployment
+npm run deploy:local
+
+# Start the server (after build)
+npm run server
+
+# Start server on custom port
+npm run server 8080
+```
+
+The local deployment script:
+- Validates environment variables
+- Builds the project to `dist/`
+- Provides instructions for running the server
+
+The built-in server (`server.js`) provides:
+- Static file serving from `dist/`
+- API route handling (`/api/*`)
+- Security headers
+- Proper MIME types
+- SPA routing support
+
+#### Production Setup with PM2
+
+For production, use PM2 to keep the server running:
+
+```bash
+# Install PM2
+npm install -g pm2
+
+# Start the server
+pm2 start server.js --name airawat-website
+
+# Start with custom port
+pm2 start server.js --name airawat-website -- 80
+
+# Save PM2 configuration
+pm2 save
+
+# Setup PM2 to start on boot
+pm2 startup
+```
+
+#### Nginx Reverse Proxy (Recommended for Production)
+
+Configure Nginx as a reverse proxy:
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+#### Apache Configuration
+
+For Apache, use a reverse proxy:
+
+```apache
+<VirtualHost *:80>
+    ServerName your-domain.com
+    ProxyPreserveHost On
+    ProxyRequests Off
+    ProxyPass / http://localhost:3000/
+    ProxyPassReverse / http://localhost:3000/
+</VirtualHost>
+```
+
+### Method 2: Using the Deployment Script (Cloud Platforms)
+
+The project includes an automated deployment script for cloud platforms.
 
 ```bash
 # Deploy to Vercel (default)

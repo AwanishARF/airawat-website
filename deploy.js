@@ -193,21 +193,27 @@ function runBuild() {
 
 function deployToVercel() {
   log('Deploying to Vercel...', 'info');
-  
+
   try {
     // Check if Vercel CLI is installed
     execSync('vercel --version', { stdio: 'pipe' });
   } catch (error) {
-    log('Vercel CLI not found. Installing...', 'warn');
+    log('Vercel CLI not found. Using npx instead...', 'warn');
     try {
-      execSync('npm install -g vercel', { stdio: 'inherit' });
-    } catch (installError) {
-      log('Failed to install Vercel CLI', 'error');
-      log('Please install manually: npm install -g vercel', 'error');
+      execSync('npx vercel@latest --prod', { cwd: ROOT, stdio: 'inherit' });
+      log('Deployment to Vercel completed via npx', 'success');
+      return true;
+    } catch (npxError) {
+      log('npx deployment failed', 'error');
+      log('Please install Vercel CLI manually:', 'error');
+      log('  Option 1: npm install -g vercel (requires Node 20+)', 'error');
+      log('  Option 2: Deploy via Vercel dashboard: https://vercel.com/new', 'error');
+      log('', 'info');
+      log('Build completed successfully. You can deploy manually using one of the options above.', 'info');
       return false;
     }
   }
-  
+
   try {
     execSync('vercel --prod', { cwd: ROOT, stdio: 'inherit' });
     log('Deployment to Vercel completed', 'success');
@@ -216,6 +222,20 @@ function deployToVercel() {
     log('Vercel deployment failed', 'error');
     return false;
   }
+}
+
+function deployToLocal() {
+  log('Preparing for local deployment...', 'info');
+  log('Build completed successfully. The dist/ folder is ready for local deployment.', 'success');
+  log('', 'info');
+  log('To run locally, use one of these methods:', 'info');
+  log('  1. Simple HTTP server: npx serve dist -p 3000', 'info');
+  log('  2. Node.js server with API support: npm run server', 'info');
+  log('  3. Nginx/Apache: Point document root to dist/', 'info');
+  log('', 'info');
+  log('Note: API endpoints (/api/*) require a Node.js server to function.', 'info');
+  log('Use the built-in server for full functionality including API routes.', 'info');
+  return true;
 }
 
 function deployToNetlify() {
@@ -287,8 +307,12 @@ function main() {
     if (!deployToNetlify()) {
       process.exit(1);
     }
+  } else if (platform === 'local') {
+    if (!deployToLocal()) {
+      process.exit(1);
+    }
   } else {
-    log(`Unknown platform: ${platform}. Use 'vercel' or 'netlify'`, 'error');
+    log(`Unknown platform: ${platform}. Use 'vercel', 'netlify', or 'local'`, 'error');
     process.exit(1);
   }
   
