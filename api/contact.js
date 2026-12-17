@@ -21,6 +21,9 @@ module.exports = async function handler(req, res) {
     const idea = String(body.idea || '').trim().slice(0, 1500);
     const sourcePage = String(body.source_page || '').trim().slice(0, 120);
 
+    if (name.length < 2) {
+      return sendJson(res, 400, { ok: false, error: 'Full name is required.' });
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return sendJson(res, 400, { ok: false, error: 'Valid email address is required.' });
     }

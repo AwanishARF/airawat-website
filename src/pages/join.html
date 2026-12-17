@@ -14,14 +14,42 @@
             <div class="jint" id="jideaBox" hidden>Partner idea: <b id="jideaText"></b><button type="button" id="jideaClear">clear</button></div>
             <div class="jf-grid">
               <div class="jf-f jf-wide">
-                <label for="jname">Full name</label>
-                <input id="jname" name="name" autocomplete="name" placeholder="Your full name" aria-describedby="jnameErr">
+                <label for="jname">Full name <i>*</i></label>
+                <input id="jname" name="name" autocomplete="name" placeholder="Your full name" required aria-describedby="jnameErr">
                 <span class="jf-err" id="jnameErr" role="alert"></span>
               </div>
               <div class="jf-f jf-wide">
                 <label for="jemail">Email <i>*</i></label>
                 <input type="email" id="jemail" name="email" placeholder="you@city.gov.in" autocomplete="email" required aria-describedby="jemailErr">
                 <span class="jf-err" id="jemailErr" role="alert"></span>
+              </div>
+              <div class="jf-f jf-wide">
+                <label id="jprodLbl" for="jprodBtn">Solution / Product</label>
+                <div class="jf-dd" id="jprodDD">
+                  <button type="button" id="jprodBtn" class="jf-dd-btn is-placeholder" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="jprodLbl jprodBtn">
+                    <span class="jf-dd-val" id="jprodVal">Select a solution or product (optional)</span>
+                    <svg class="jf-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="jf-dd-menu" id="jprodMenu" role="listbox" hidden>
+                    <li class="jf-dd-grp" role="presentation">Platform &amp; Solutions</li>
+                    <li role="option" data-v="demo" aria-selected="false">AirawatOS Platform Demo</li>
+                    <li role="option" data-v="solutions" aria-selected="false">City Solutions Bundle</li>
+                    <li role="option" data-v="partner" aria-selected="false">Partner / Build on Airawat</li>
+                    <li class="jf-dd-grp" role="presentation">Products</li>
+                    <li role="option" data-v="grievance-redressal" aria-selected="false">Grievance Intelligence</li>
+                    <li role="option" data-v="property-tax" aria-selected="false">Property Intelligence</li>
+                    <li role="option" data-v="video-management" aria-selected="false">Video Intelligence</li>
+                    <li role="option" data-v="expenditure-management" aria-selected="false">Expense Intelligence</li>
+                    <li role="option" data-v="beneficiary-intelligence" aria-selected="false">Beneficiary Intelligence</li>
+                    <li role="option" data-v="air-quality" aria-selected="false">Air Intelligence</li>
+                    <li role="option" data-v="flood" aria-selected="false">Flood Intelligence</li>
+                    <li role="option" data-v="energy-analytics" aria-selected="false">Energy Intelligence</li>
+                    <li role="option" data-v="vidyut-ai" aria-selected="false">Microgrid Intelligence</li>
+                    <li role="option" data-v="infrastructure-inspection" aria-selected="false">Infrastructure Intelligence</li>
+                    <li role="option" data-v="waste-management" aria-selected="false">Waste Intelligence</li>
+                    <li role="option" data-v="urban-mobility" aria-selected="false">Mobility Intelligence</li>
+                  </ul>
+                </div>
               </div>
             </div>
             <div class="jerr" id="jerr" role="alert"></div>
