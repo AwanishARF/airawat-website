@@ -14,5 +14,10 @@
     "deploy:netlify": "node deploy.js --platform=netlify",
     "deploy:skip-build": "node deploy.js --skip-build"
   },
-  "engines": { "node": ">=16" }
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "@google-cloud/recaptcha-enterprise": "^7.4.1"
+  }
 }

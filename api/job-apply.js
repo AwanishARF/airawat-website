@@ -10,6 +10,7 @@
 
 const { readJsonBody, sendJson, erpFetch, hasApiToken, getErpBaseUrl } = require('./_erpnext');
 const { checkRateLimit } = require('./_rate-limit');
+const { verifyRecaptcha } = require('./_recaptcha');
 
 const MAX_RESUME_BYTES = 2 * 1024 * 1024; // 2 MB (matches ERPNext web form limit)
 
@@ -42,25 +43,6 @@ function validateFileType(buffer, filename) {
   }
 
   return { valid: true };
-}
-
-async function verifyRecaptcha(token) {
-  const secret = (process.env.RECAPTCHA_SECRET_KEY || '').trim();
-  if (!secret) return { verified: true, skipped: true };
-  if (!token) return { verified: false, error: 'Please complete the reCAPTCHA verification.' };
-
-  try {
-    const resp = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ secret, response: token }).toString()
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (data && data.success) return { verified: true };
-    return { verified: false, error: 'reCAPTCHA verification failed. Please try again.' };
-  } catch (_) {
-    return { verified: false, error: 'Could not verify reCAPTCHA right now. Please try again.' };
-  }
 }
 
 module.exports = async function handler(req, res) {
@@ -113,9 +95,10 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 400, { ok: false, error: fileValidation.error });
     }
 
-    const captcha = await verifyRecaptcha(recaptchaToken);
-    if (!captcha.verified) {
-      return sendJson(res, 400, { ok: false, error: captcha.error });
+    // Verify reCAPTCHA (Enterprise or standard fallback)
+    const captcha = await verifyRecaptcha(recaptchaToken, 'SUBMIT');
+    if (!captcha.valid) {
+      return sendJson(res, 400, { ok: false, error: captcha.error || 'reCAPTCHA verification failed' });
     }
 
     const fallbackUrl = `${getErpBaseUrl()}/job_application1/new?job_title=${encodeURIComponent(jobTitle)}`;
