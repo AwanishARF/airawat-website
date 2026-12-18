@@ -14,7 +14,11 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   const jokSub = $('#jokSub');
   const jokMailto = $('#jokMailto');
   const jokReset = $('#jokReset');
+  const captchaBox = $('#jCaptchaBox');
+  const captchaErr = $('#j_captchaErr');
   let submitting = false;
+  let captchaWidgetId = null;
+  let captchaLoading = false;
 
   function setFieldError(el, errEl, msg){
     const bad = !!msg;
@@ -39,6 +43,33 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     return setFieldError(emailEl, emailErr, '');
   }
 
+  function renderRecaptcha(){
+    if(!captchaBox || captchaWidgetId !== null) return;
+    if(window.grecaptcha && typeof window.grecaptcha.render === 'function'){
+      try {
+        captchaWidgetId = window.grecaptcha.render(captchaBox, {
+          sitekey: captchaBox.dataset.sitekey,
+          callback: () => { if(captchaErr) captchaErr.textContent = ''; formErr.textContent = ''; },
+          'expired-callback': () => { if(captchaErr) captchaErr.textContent = 'Verification expired. Please check the box again.'; }
+        });
+      } catch(_) {}
+    }
+  }
+
+  function ensureRecaptcha(){
+    if(!captchaBox || captchaWidgetId !== null) return;
+    if(window.grecaptcha && typeof window.grecaptcha.render === 'function'){ renderRecaptcha(); return; }
+    if(captchaLoading) return;
+    captchaLoading = true;
+    window.__onAirawatRecaptchaLoad = () => renderRecaptcha();
+    const s = document.createElement('script');
+    // Use reCAPTCHA Enterprise API
+    s.src = 'https://www.google.com/recaptcha/enterprise.js?onload=__onAirawatRecaptchaLoad&render=explicit';
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   function buildMailto(data){
     const subj = 'Airawat Inquiry' + (data.interest ? ' — ' + interestLabel(data.interest) : '');
     const lines = [
@@ -56,12 +87,16 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   nameEl.addEventListener('input', ()=>{ setFieldError(nameEl, nameErr, ''); formErr.textContent = ''; });
   emailEl.addEventListener('input', ()=>{ setFieldError(emailEl, emailErr, ''); formErr.textContent = ''; });
 
+  // Load reCAPTCHA when form is visible
+  ensureRecaptcha();
+
   jokReset?.addEventListener('click', ()=>{
     $('#jok').hidden = true;
     $('#jfields').hidden = false;
     F.reset();
     state.idea = '';
     fillJoin();
+    if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
     nameEl.focus();
   });
 
@@ -75,6 +110,16 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
       (badName ? nameEl : emailEl).focus();
       return;
     }
+
+    // Get reCAPTCHA token
+    const captchaToken = (window.grecaptcha && captchaWidgetId !== null) ? window.grecaptcha.getResponse(captchaWidgetId) : '';
+    if(!captchaToken){
+      if(captchaErr) captchaErr.textContent = 'Please complete the reCAPTCHA verification before submitting.';
+      formErr.textContent = 'Please complete the reCAPTCHA verification above.';
+      if(captchaBox) captchaBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     submitting = true;
     formErr.textContent = '';
     const origLabel = submitBtn.innerHTML;
@@ -82,6 +127,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     submitBtn.textContent = 'Sending…';
     $('#f_ts').value = new Date().toISOString();
     const data = Object.fromEntries(new FormData(F).entries());
+    data.recaptcha_token = captchaToken;
     const firstName = nameEl.value.trim().split(/\s+/)[0];
     const mailtoHref = buildMailto(data);
 
@@ -117,9 +163,11 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
         window.location.href = mailtoHref;
       } else {
         formErr.textContent = apiRes.error || 'Could not send your message right now. Please try again or email office@airawat.org directly.';
+        if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
       }
     } catch(_){
       formErr.textContent = 'Network issue — your details are still here. Please retry or email office@airawat.org directly.';
+      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
     } finally {
       submitting = false;
       submitBtn.disabled = false;
