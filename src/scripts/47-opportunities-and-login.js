@@ -278,8 +278,8 @@
       captchaLoading = true;
       window.__onAirawatRecaptchaLoad = () => renderRecaptcha();
       const s = document.createElement('script');
-      // Use reCAPTCHA Enterprise API
-      s.src = 'https://www.google.com/recaptcha/enterprise.js?onload=__onAirawatRecaptchaLoad&render=explicit';
+      // Use standard reCAPTCHA v2 (Enterprise requires proper authentication setup)
+      s.src = 'https://www.google.com/recaptcha/api.js?onload=__onAirawatRecaptchaLoad&render=explicit';
       s.async = true;
       s.defer = true;
       document.head.appendChild(s);
