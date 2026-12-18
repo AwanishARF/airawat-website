@@ -133,6 +133,9 @@
 .ja-file-name{font-size:.82rem;color:var(--muted);word-break:break-word}
 .ja-file-clear{border:0;background:transparent;color:#C62828;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline}
 .ja-captcha-wrap{margin-top:4px;padding-top:16px;border-top:1px solid var(--line)}
+.jf-captcha-wrap{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.jf-captcha-wrap .g-recaptcha{margin-bottom:8px}
+.jf-captcha-wrap .jf-err{display:block;margin-top:4px}
 .ja-form-err{font-size:.88rem;color:#C62828;font-weight:500}
 .ja-form-err:empty{display:none}
 .ja-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;padding-top:8px}
