@@ -87,8 +87,15 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   nameEl.addEventListener('input', ()=>{ setFieldError(nameEl, nameErr, ''); formErr.textContent = ''; });
   emailEl.addEventListener('input', ()=>{ setFieldError(emailEl, emailErr, ''); formErr.textContent = ''; });
 
-  // Load reCAPTCHA when form is visible
-  ensureRecaptcha();
+  // Load reCAPTCHA when route changes to join page
+  const onRouteJoin = () => {
+    const r = (typeof state !== 'undefined' && state.cur) || (location.hash || '#home').slice(1);
+    if (r === 'join') {
+      ensureRecaptcha();
+    }
+  };
+  window.addEventListener('routechange', onRouteJoin);
+  onRouteJoin();
 
   jokReset?.addEventListener('click', ()=>{
     $('#jok').hidden = true;
