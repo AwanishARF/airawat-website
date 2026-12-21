@@ -45,25 +45,28 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
 
   function renderRecaptcha(){
     if(!captchaBox || captchaWidgetId !== null) return;
-    if(window.grecaptcha && typeof window.grecaptcha.render === 'function'){
+    if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){
       try {
-        captchaWidgetId = window.grecaptcha.render(captchaBox, {
+        captchaWidgetId = window.grecaptcha.enterprise.render(captchaBox, {
           sitekey: captchaBox.dataset.sitekey,
+          action: captchaBox.dataset.action || 'CONTACT',
           callback: () => { if(captchaErr) captchaErr.textContent = ''; formErr.textContent = ''; },
           'expired-callback': () => { if(captchaErr) captchaErr.textContent = 'Verification expired. Please check the box again.'; }
         });
-      } catch(_) {}
+      } catch(e) {
+        console.error('reCAPTCHA render error:', e);
+      }
     }
   }
 
   function ensureRecaptcha(){
     if(!captchaBox || captchaWidgetId !== null) return;
-    if(window.grecaptcha && typeof window.grecaptcha.render === 'function'){ renderRecaptcha(); return; }
+    if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){ renderRecaptcha(); return; }
     if(captchaLoading) return;
     captchaLoading = true;
     window.__onAirawatRecaptchaLoad = () => renderRecaptcha();
     const s = document.createElement('script');
-    // Use reCAPTCHA Enterprise API (requires Enterprise site key)
+    // Use reCAPTCHA Enterprise API
     s.src = 'https://www.google.com/recaptcha/enterprise.js?onload=__onAirawatRecaptchaLoad&render=explicit';
     s.async = true;
     s.defer = true;
@@ -103,7 +106,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     F.reset();
     state.idea = '';
     fillJoin();
-    if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
+    if(window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
     nameEl.focus();
   });
 
@@ -119,7 +122,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     }
 
     // Get reCAPTCHA token
-    const captchaToken = (window.grecaptcha && captchaWidgetId !== null) ? window.grecaptcha.getResponse(captchaWidgetId) : '';
+    const captchaToken = (window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null) ? window.grecaptcha.enterprise.getResponse(captchaWidgetId) : '';
     if(!captchaToken){
       if(captchaErr) captchaErr.textContent = 'Please complete the reCAPTCHA verification before submitting.';
       formErr.textContent = 'Please complete the reCAPTCHA verification above.';

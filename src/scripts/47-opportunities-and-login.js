@@ -260,25 +260,28 @@
 
     function renderRecaptcha(){
       if(!captchaBox || captchaWidgetId !== null) return;
-      if(window.grecaptcha && typeof window.grecaptcha.render === 'function'){
+      if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){
         try {
-          captchaWidgetId = window.grecaptcha.render(captchaBox, {
+          captchaWidgetId = window.grecaptcha.enterprise.render(captchaBox, {
             sitekey: captchaBox.dataset.sitekey,
+            action: captchaBox.dataset.action || 'JOB_APPLY',
             callback: () => { if(captchaErr) captchaErr.textContent = ''; formErr.textContent = ''; },
             'expired-callback': () => { if(captchaErr) captchaErr.textContent = 'Verification expired. Please check the box again.'; }
           });
-        } catch(_) {}
+        } catch(e) {
+          console.error('reCAPTCHA render error:', e);
+        }
       }
     }
 
     function ensureRecaptcha(){
       if(!captchaBox || captchaWidgetId !== null) return;
-      if(window.grecaptcha && typeof window.grecaptcha.render === 'function'){ renderRecaptcha(); return; }
+      if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){ renderRecaptcha(); return; }
       if(captchaLoading) return;
       captchaLoading = true;
       window.__onAirawatRecaptchaLoad = () => renderRecaptcha();
       const s = document.createElement('script');
-      // Use reCAPTCHA Enterprise API (requires Enterprise site key)
+      // Use reCAPTCHA Enterprise API
       s.src = 'https://www.google.com/recaptcha/enterprise.js?onload=__onAirawatRecaptchaLoad&render=explicit';
       s.async = true;
       s.defer = true;
@@ -446,7 +449,7 @@
       clearJaErrors();
       if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
       if(fileClearBtn) fileClearBtn.hidden = true;
-      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
+      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
       if(typeof go === 'function') go('jobs'); else location.hash = 'jobs';
     });
 
@@ -457,7 +460,7 @@
       if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
       if(fileClearBtn) fileClearBtn.hidden = true;
       if(statusBadge){ statusBadge.textContent = 'Not Saved'; statusBadge.classList.remove('saved'); }
-      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
+      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
       q('#jaOk').hidden = true;
       q('#jaFields').hidden = false;
       q('#ja_email')?.focus();
@@ -488,7 +491,7 @@
       if(!emp.value) fail(q('#ja_empBtn') || emp, 'ja_empErr', 'Please select your current employment status.');
       if(!ectc.value.trim() || Number(ectc.value) <= 0) fail(ectc, 'ja_ectcErr', 'Expected CTC (in Lakhs) is required.');
 
-      const captchaToken = (window.grecaptcha && captchaWidgetId !== null) ? window.grecaptcha.getResponse(captchaWidgetId) : '';
+      const captchaToken = (window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null) ? window.grecaptcha.enterprise.getResponse(captchaWidgetId) : '';
       if(!captchaToken){
         if(captchaErr) captchaErr.textContent = 'Please complete the Google reCAPTCHA verification before submitting.';
         if(!firstBad) firstBad = captchaBox;
@@ -543,7 +546,7 @@
         const fb = res.data && res.data.fallbackUrl;
         formErr.innerHTML = e(res.error || 'Could not submit your application right now. Please try again.')
           + (fb ? ` <a href="${e(fb)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:600;color:inherit">Submit on airawat.org portal →</a>` : '');
-        if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.reset(captchaWidgetId); } catch(_) {} }
+        if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
       } catch(err){
         formErr.textContent = (err && err.message) || 'Could not submit your application right now. Please try again.';
       } finally {

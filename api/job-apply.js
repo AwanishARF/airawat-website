@@ -96,7 +96,7 @@ module.exports = async function handler(req, res) {
     }
 
     // Verify reCAPTCHA (Enterprise or standard fallback)
-    const captcha = await verifyRecaptcha(recaptchaToken, 'SUBMIT');
+    const captcha = await verifyRecaptcha(recaptchaToken, 'JOB_APPLY');
     if (!captcha.valid) {
       return sendJson(res, 400, { ok: false, error: captcha.error || 'reCAPTCHA verification failed' });
     }
