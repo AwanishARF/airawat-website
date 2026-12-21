@@ -33,7 +33,7 @@ try {
 const PUBLIC_ENV = {
   SITE_URL: (process.env.SITE_URL || 'https://airawat.org').replace(/\/+$/, ''),
   FILES_BASE_URL: (process.env.FILES_BASE_URL || 'https://airawat.org/files').replace(/\/+$/, ''),
-  RECAPTCHA_SITE_KEY: process.env.RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI',
+  RECAPTCHA_SITE_KEY: process.env.RECAPTCHA_SITE_KEY,
   PLATFORM_VIDEO_URL: process.env.PLATFORM_VIDEO_URL || '',
   PROPERTY_TAX_VIDEO_URL: process.env.PROPERTY_TAX_VIDEO_URL || ''
 };
