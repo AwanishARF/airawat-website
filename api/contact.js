@@ -35,6 +35,9 @@ module.exports = async function handler(req, res) {
       return sendJson(res, 400, { ok: false, error: captcha.error || 'reCAPTCHA verification failed' });
     }
 
+    if (name.length < 2) {
+      return sendJson(res, 400, { ok: false, error: 'Full name is required.' });
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return sendJson(res, 400, { ok: false, error: 'Valid email address is required.' });
     }

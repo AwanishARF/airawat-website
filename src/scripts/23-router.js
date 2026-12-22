@@ -20,7 +20,7 @@ const routeFromPath = pathname => {
   if(p.startsWith('/blogs/')) return 'blog-' + p.slice(7);
   return 'home';
 };
-function interestLabel(v){ if(!v) return ''; if(v==='demo') return 'A product demo'; if(v==='partner') return 'Building on Airawat'; return bySlug[v] ? bySlug[v].name+' demo' : v; }
+function interestLabel(v){ if(!v) return ''; if(v==='demo') return 'AirawatOS Platform Demo'; if(v==='solutions') return 'City Solutions Bundle'; if(v==='partner') return 'Building on Airawat'; return bySlug[v] ? bySlug[v].name : v; }
 
 /* Navigation supports both clean path URLs (/platform, /products/<slug>) and legacy #hash deep links. */
 function readInitialRoute(){
@@ -95,6 +95,7 @@ function fillJoin(){
   if(ideaBox && ideaTx){ ideaBox.hidden = !state.idea; ideaTx.textContent = state.idea || ''; }
   $('#dn_i').textContent = state.interest||'(none)'; $('#dn_s').textContent = pathOf(state.from);
   $('#jint').hidden = !state.interest; $('#jintName').textContent = interestLabel(state.interest);
+  if(typeof window.__syncJoinProductDropdown === 'function') window.__syncJoinProductDropdown(state.interest);
 }
 document.addEventListener('click',e=>{
   const a = e.target.closest('a[href^="#"]'); if(!a) return;

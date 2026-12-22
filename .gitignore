@@ -46,3 +46,6 @@ Product videos/
 .cache/
 .parcel-cache/
 .eslintcache
+
+# Netlify local state
+.netlify/
