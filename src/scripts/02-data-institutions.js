@@ -1,10 +1,10 @@
 const INSTITUTIONS = [
-  {name:'IIT Kanpur', logo:'iitk', line:'Lead institution. Air quality, energy, mobility and governance.', tbc:false},
-  {name:'IISc Bangalore', logo:'iisc', line:'Mobility.', tbc:false},
-  {name:'IIT Gandhinagar', logo:'iitgn', line:'Flood and energy.', tbc:false},
-  {name:'IIT Hyderabad', logo:'iith', line:'Waste.', tbc:false},
-  {name:'IIT Delhi', logo:'iitd', line:'Low-cost air quality sensor development.', tbc:false},
-  {name:'NIT Calicut', logo:'nitc', line:'Smart infrastructure.', tbc:false},
-  {name:'IIT Madras', logo:'iitm', line:'Mobility.', tbc:false},
-  {name:'IIIT Delhi', logo:'iiitd', line:'Mobility.', tbc:false},
+  {name:'IIT Kanpur', logo:'iitk', line:'Lead institution. Air quality research with Prof. S.N. Tripathi, Prof. Piyush Rai and Prof. Nisheeth Srivastava.', tbc:false},
+  {name:'IISc Bangalore', logo:'iisc', line:'Area of research', tbc:false},
+  {name:'IIT Gandhinagar', logo:'iitgn', line:'Urban flood intelligence with Prof. Udit Bhatia.', tbc:false},
+  {name:'IIT Hyderabad', logo:'iith', line:'Area of research', tbc:false},
+  {name:'IIT Delhi', logo:'iitd', line:'Area of research', tbc:false},
+  {name:'NIT Calicut', logo:'nitc', line:'Area of research', tbc:false},
+  {name:'IIT Madras', logo:'iitm', line:'Area of research', tbc:false},
+  {name:'IIIT Delhi', logo:'iiitd', line:'Area of research', tbc:false},
 ];
