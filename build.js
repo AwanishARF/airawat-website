@@ -138,6 +138,7 @@ function escAttr(s) {
 
 function routePath(r) {
   if (r === 'home') return '/';
+  if (r === 'team') return '/about-us';
   if (r === 'case-studies') return '/case-studies';
   if (r === 'job-apply') return '/jobs/apply';
   if (r.startsWith('product-')) return '/products/' + r.slice(8);
@@ -275,7 +276,7 @@ function build() {
 <base href="/">
 <title>Page not found · Airawat Research Foundation</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" href="assets/images/brand/airawat-logo.png">
+<link rel="icon" type="image/png" href="assets/images/brand/favicon.png">
 <link rel="stylesheet" href="css/styles.css?v=${ver}">
 </head>
 <body style="min-height:100vh;display:grid;place-items:center;background:#111;color:#F5F3EC;padding:24px">
@@ -323,7 +324,7 @@ if (process.argv.includes('--serve')) {
         return res.end(JSON.stringify({ ok: false, error: 'Local API handler unavailable' }));
       }
     }
-    if (p === '/favicon.ico') p = '/assets/images/brand/airawat-logo.png';
+    if (p === '/favicon.ico') p = '/assets/images/brand/favicon.png';
     if (p.endsWith('/')) p += 'index.html';
     let f = path.join(ROOT, 'dist', path.normalize(p).replace(/^([.][.][\/\\])+/, ''));
     if (f.startsWith(path.join(ROOT, 'dist')) && fs.existsSync(f) && fs.statSync(f).isDirectory()) {
