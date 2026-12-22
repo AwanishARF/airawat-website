@@ -14,8 +14,6 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   const jokSub = $('#jokSub');
   const jokMailto = $('#jokMailto');
   const jokReset = $('#jokReset');
-  const captchaBox = $('#jCaptchaBox');
-  const captchaErr = $('#j_captchaErr');
   let submitting = false;
   let captchaWidgetId = null;
   let captchaLoading = false;
@@ -44,6 +42,8 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   }
 
   function renderRecaptcha(){
+    const captchaBox = document.getElementById('jCaptchaBox');
+    const captchaErr = document.getElementById('j_captchaErr');
     if(!captchaBox || captchaWidgetId !== null) return;
     if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){
       try {
@@ -60,6 +60,7 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
   }
 
   function ensureRecaptcha(){
+    const captchaBox = document.getElementById('jCaptchaBox');
     if(!captchaBox || captchaWidgetId !== null) return;
     if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){ renderRecaptcha(); return; }
     if(captchaLoading) return;
@@ -122,6 +123,8 @@ $('#jideaClear')?.addEventListener('click',()=>{state.idea='';fillJoin()});
     }
 
     // Get reCAPTCHA token
+    const captchaBox = document.getElementById('jCaptchaBox');
+    const captchaErr = document.getElementById('j_captchaErr');
     const captchaToken = (window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null) ? window.grecaptcha.enterprise.getResponse(captchaWidgetId) : '';
     if(!captchaToken){
       if(captchaErr) captchaErr.textContent = 'Please complete the reCAPTCHA verification before submitting.';

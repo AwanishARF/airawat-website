@@ -242,8 +242,6 @@
     const statusBadge = q('#jaStatus');
     const formErr = q('#jaFormErr');
     const submitBtn = q('#jaSubmitBtn');
-    const captchaBox = q('#jaCaptchaBox');
-    const captchaErr = q('#ja_captchaErr');
     const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     let captchaWidgetId = null;
     let captchaLoading = false;
@@ -259,6 +257,8 @@
     }
 
     function renderRecaptcha(){
+      const captchaBox = q('#jaCaptchaBox');
+      const captchaErr = q('#ja_captchaErr');
       if(!captchaBox || captchaWidgetId !== null) return;
       if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){
         try {
@@ -275,6 +275,7 @@
     }
 
     function ensureRecaptcha(){
+      const captchaBox = q('#jaCaptchaBox');
       if(!captchaBox || captchaWidgetId !== null) return;
       if(window.grecaptcha && window.grecaptcha.enterprise && typeof window.grecaptcha.enterprise.render === 'function'){ renderRecaptcha(); return; }
       if(captchaLoading) return;
@@ -449,7 +450,7 @@
       clearJaErrors();
       if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
       if(fileClearBtn) fileClearBtn.hidden = true;
-      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
+      if(window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
       if(typeof go === 'function') go('jobs'); else location.hash = 'jobs';
     });
 
@@ -460,7 +461,7 @@
       if(fileNameEl) fileNameEl.textContent = 'PDF, DOC, DOCX · max 2 MB';
       if(fileClearBtn) fileClearBtn.hidden = true;
       if(statusBadge){ statusBadge.textContent = 'Not Saved'; statusBadge.classList.remove('saved'); }
-      if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
+      if(window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
       q('#jaOk').hidden = true;
       q('#jaFields').hidden = false;
       q('#ja_email')?.focus();
@@ -491,6 +492,8 @@
       if(!emp.value) fail(q('#ja_empBtn') || emp, 'ja_empErr', 'Please select your current employment status.');
       if(!ectc.value.trim() || Number(ectc.value) <= 0) fail(ectc, 'ja_ectcErr', 'Expected CTC (in Lakhs) is required.');
 
+      const captchaBox = q('#jaCaptchaBox');
+      const captchaErr = q('#ja_captchaErr');
       const captchaToken = (window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null) ? window.grecaptcha.enterprise.getResponse(captchaWidgetId) : '';
       if(!captchaToken){
         if(captchaErr) captchaErr.textContent = 'Please complete the Google reCAPTCHA verification before submitting.';
@@ -546,7 +549,7 @@
         const fb = res.data && res.data.fallbackUrl;
         formErr.innerHTML = e(res.error || 'Could not submit your application right now. Please try again.')
           + (fb ? ` <a href="${e(fb)}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:600;color:inherit">Submit on airawat.org portal →</a>` : '');
-        if(window.grecaptcha && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
+        if(window.grecaptcha && window.grecaptcha.enterprise && captchaWidgetId !== null){ try { window.grecaptcha.enterprise.reset(captchaWidgetId); } catch(_) {} }
       } catch(err){
         formErr.textContent = (err && err.message) || 'Could not submit your application right now. Please try again.';
       } finally {
